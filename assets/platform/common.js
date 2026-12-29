@@ -1,6 +1,6 @@
 import {endpoint,publishableKey} from './config.js';
 export let db=null,user=null,account=null,locale='en',strings={},feed=[];
-const root=document.createElement('main');
+const root=document.createElement('div');root.setAttribute('role','main');
 root.className='wrap platform';root.hidden=true;
 root.id='workspace';
 document.querySelector('footer').before(root);
@@ -47,6 +47,7 @@ export function field(p,key,type='text',value='',required=false){
  const label=el(p,'label',tr(key));
  const options=Array.isArray(type);
  const input=el(label,options?'select':type==='textarea'?'textarea':'input');
+ input.setAttribute('aria-label',tr(key));
  if(options){
   for(const opt of type){
    const [id,name]=Array.isArray(opt)?opt:[opt,tr(opt)];

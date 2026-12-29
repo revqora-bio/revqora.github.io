@@ -1,7 +1,7 @@
 name: Website validation
 on:
   push:
-    branches: [main, 'fix/**', 'feature/50-languages']
+    branches: [main, 'fix/**', 'feature/50-languages', 'feature/biomedical-platform']
   pull_request:
   workflow_dispatch:
   schedule:
@@ -35,6 +35,8 @@ jobs:
           python scripts/sync.py
           python scripts/validate.py
           python scripts/repair_test.py
+          python scripts/catalog.py
+          python scripts/check_platform.py
           git diff --exit-code
       - run: |
           set -o pipefail
@@ -42,6 +44,7 @@ jobs:
           python scripts/browser.py | tee browser-results.txt
           python scripts/fallback.py
           python scripts/archive_test.py
+          python scripts/platform_browser.py
       - run: npm audit
       - if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: python scripts/links.py
@@ -64,3 +67,28 @@ jobs:
             coverage.json
             browser-results.txt
             evidence/
+
+  database:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: isolated_ci_only
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply migrations and verify role permissions in a disposable database
+        env:
+          PGPASSWORD: isolated_ci_only
+        run: |
+          for file in tests/postgres.sql supabase/migrations/*.sql tests/permissions.sql; do
+            psql -X -h localhost -U postgres -v ON_ERROR_STOP=1 -f "$file"
+          done
