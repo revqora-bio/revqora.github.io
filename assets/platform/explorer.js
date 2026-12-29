@@ -31,14 +31,17 @@ export function explorer(parent,data,research=false){
  const items=data.filter(p=>research?['Research record'].includes(p.kind)||p.category==='Research'||p.specialty==='Biomedical Research':p.kind==='Opportunities');
  const controls=el(parent,'div','','bio-form');
  const q=field(controls,'Search opportunities');
+ const panel=el(controls,'details','','refine');
+ el(panel,'summary',tr('Filter'));
+ const advanced=el(panel,'div','','bio-form');
  const filters={};
  for(const [key,label] of Object.entries({country:'Country',institution:'Institution',category:'Category',specialty:'Specialization',funding:'Funding',degree:'Degree',eligibility:'Eligibility',mode:'Location'})){
   const values=[...new Set(items.flatMap(p=>key==='country'?p.country.split(', '):[p[key]]).filter(Boolean))].sort();
-  filters[key]=field(controls,label,[['',tr('All')],...values]);
+  filters[key]=field(advanced,label,[['',tr('All')],...values]);
  }
- const by=field(controls,'Deadline','date');
+ const by=field(advanced,'Deadline','date');
  const sort=field(controls,'Sort',['Newest first','Closing soon','Expired']);
- button(controls,'Clear filters',()=>{for(const i of controls.querySelectorAll('input,select'))i.tagName==='SELECT'?i.selectedIndex=0:i.value='';update()});
+ button(advanced,'Clear filters',()=>{for(const i of controls.querySelectorAll('input,select'))i.tagName==='SELECT'?i.selectedIndex=0:i.value='';update()});
  const total=el(parent,'p');total.role='status';
  const grid=el(parent,'div','','grid');
  function update(){

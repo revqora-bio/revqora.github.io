@@ -59,3 +59,13 @@
  .bio-item,button,.pill,nav a,.bio-link{transition:color .17s,border-color .17s,transform .17s}
  .bio-item:hover,button:hover,.pill:hover{border-color:var(--accent);transform:translateY(-2px)}
 }
+.platform h1:focus{outline:none}
+.platform .refine{grid-column:1/-1;order:2;border-block:1px solid var(--line);padding-block:4px}
+.platform .refine summary{font-weight:600}
+.platform .refine .bio-form{gap:6px 12px}
+.platform .refine summary::marker{color:var(--accent)}
+@media(max-width:620px){
+ .bio-bar{font-size:.84rem}
+ .platform{padding-block:20px 40px}
+ .platform h1{margin-bottom:12px}
+}

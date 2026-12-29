@@ -77,15 +77,17 @@ async function render(){
   }
   const frame=document.createElement('div');
   const privatePage=['admin','student','company','reset'].includes(key);
-  if(privatePage||key==='item')await session();
-  const data=key==='privacy'||key==='reset'||key==='toolkit'?[]:config?await published():await (await fetch('assets/platform/catalog.json')).json();
+  if(privatePage||key==='item'||key==='paths')await session();
+  const data=['privacy','reset','toolkit','admin','company'].includes(key)?[]:config?await published():await (await fetch('assets/platform/catalog.json')).json();
   if(v!==revision)return;
   const item=key==='item'?data.find(x=>x.id===id):null;
   const name=item?.title||tr(pages[key]||'Workspace');
   document.title=name+' | REVQORA BIO';
   document.querySelector('meta[name=description]').content=item?.seo||name+' · REVQORA BIO';
   link(frame,'Home','index.html','muted');
+  if(!navigator.onLine)el(frame,'p',tr('You are offline.'));
   const h=el(frame,'h1',name);h.tabIndex=-1;
+  if(locale!=='en'&&['paths','toolkit','privacy'].includes(key))el(frame,'small',tr('Original language')+' · English','muted');
   if(key==='explore'||key==='research')explorer(frame,data,key==='research');
   else if(key==='item')await details(frame,item);
   else if(key==='paths')await (await import('./paths.js')).career(frame,decodeURIComponent(id||''),data);
@@ -116,3 +118,7 @@ window.addEventListener('bio:refresh',render);
 if(location.search.includes('reset=1'))location.hash='bio/reset';
 else if(location.search.includes('portal='))location.hash=location.search.includes('Company')?'bio/company':'bio/student';
 render();
+
+if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname==='revqora-bio.github.io'){
+ navigator.serviceWorker.register('./worker.js',{scope:'./'}).catch(()=>console.warn('Offline cache unavailable'));
+}
