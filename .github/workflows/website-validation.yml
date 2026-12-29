@@ -1,7 +1,7 @@
 name: Website validation
 on:
   push:
-    branches: [main, 'fix/**']
+    branches: [main, 'fix/**', 'feature/50-languages']
   pull_request:
   workflow_dispatch:
   schedule:
@@ -37,8 +37,9 @@ jobs:
           python scripts/repair_test.py
           git diff --exit-code
       - run: |
+          set -o pipefail
           python -m http.server 8241 --bind 127.0.0.1 &
-          python scripts/browser.py
+          python scripts/browser.py | tee browser-results.txt
           python scripts/fallback.py
           python scripts/archive_test.py
       - run: npm audit
@@ -61,4 +62,5 @@ jobs:
           name: website-evidence
           path: |
             coverage.json
+            browser-results.txt
             evidence/

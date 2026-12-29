@@ -32,7 +32,7 @@ while (walker.nextNode()) {
     const date = source.match(/^(Latest edition · )?Edition (#\d+) · (.+)$/);
     const value = date ? (date[1] ? t('Latest edition')+' · ' : '')+
       t('Edition')+' '+date[2]+' · '+articleDate(date[3])
-      .toLocaleDateString(lang,{dateStyle:'long',timeZone:'UTC'}) : t(source);
+      .toLocaleDateString(lang==='no'?'nb-NO':lang,{dateStyle:'long',timeZone:'UTC',calendar:'gregory'}) : t(source);
     node.data = original.replace(source, () => value);
   });
 }
@@ -106,17 +106,47 @@ $('theme').onclick=()=>{
   store('revqora-theme',document.body.classList.contains('light')?'light':'dark');
 };
 theme(load('revqora-theme','dark')==='light');
-function menu() {
-  choices.replaceChildren();
+const aliases = {nb:'no',tl:'fil',iw:'he',in:'id'};
+const normalize = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let options=[];
+function indexLanguages() {
   const names=new Intl.DisplayNames(['en'],{type:'language'});
-  for (const [code,name] of Object.entries(languages)) {
-    if (!(name+' '+code+' '+names.of(code)).toLowerCase().includes(search.value.trim().toLowerCase())) continue;
+  const collator=new Intl.Collator('en',{sensitivity:'base'});
+  options=Object.entries(languages).map(([code,name])=>{
+    const english=names.of(code==='no'?'nb':code);
+    const variants=Object.keys(aliases).filter(key=>aliases[key]===code);
+    return {code,name,english,terms:normalize([name,code,english,...variants].join(' '))};
+  }).sort((a,b)=>collator.compare(a.english,b.english));
+}
+function menu() {
+  const query=normalize(search.value.trim());
+  choices.replaceChildren();
+  for (const {code,name,terms} of options) {
+    if (!terms.includes(query)) continue;
     const button=element('button',(code===lang?'✓ ':'')+name,choices,{lang:code,dir:'auto'});
     button.setAttribute('aria-pressed',String(code===lang));
     button.onclick=()=>select(code,true);
   }
+  choices.scrollTop=0;
 }
-trigger.onclick=()=>{search.value='';menu();dialog.showModal();search.focus()};
+trigger.onclick=()=>{
+  search.value='';
+  menu();
+  dialog.showModal();
+  dialog.scrollTop=0;
+  search.focus();
+  choices.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+};
+dialog.onkeydown=event=>{
+  if (event.key==='Escape') { event.preventDefault(); dialog.close(); return; }
+  if (event.key!=='ArrowDown' && event.key!=='ArrowUp') return;
+  const buttons=Array.from(choices.children);
+  const idx=buttons.indexOf(event.target);
+  if (event.target!==search && idx<0) return;
+  event.preventDefault();
+  const next=idx+(event.key==='ArrowDown'?1:-1);
+  (buttons[next]||search).focus();
+};
 search.oninput=menu;
 closeButton.onclick=()=>dialog.close();
 reset.onclick=()=>select('en',true);
@@ -129,7 +159,7 @@ async function select(code,remember=false) {
     if (version!==revision) return;
     if (!document.body.dataset.locale) await select('en');
     if (revision===version || revision===version+1) {
-      notice.textContent='Translation unavailable. Please retry.';
+      notice.textContent=t('Translation unavailable. Please retry.');
     }
     return;
   }
@@ -139,7 +169,7 @@ async function select(code,remember=false) {
   missing.clear();
   if (remember) store('revqora-bio-language',lang);
   document.documentElement.lang=lang;
-  document.documentElement.dir=['ar','ur'].includes(lang)?'rtl':'ltr';
+  document.documentElement.dir=['ar','ur','fa','he'].includes(lang)?'rtl':'ltr';
   bindings.forEach(apply=>apply());
   document.title=t(titleKey)+' | REVQORA BIO';
   document.querySelector('[property="og:title"]').content=document.title;
@@ -162,14 +192,20 @@ async function select(code,remember=false) {
 }
 async function start() {
   languages=await json('i18n/languages');
+  indexLanguages();
   const browser=navigator.language;
   const detected=browser.startsWith('zh')?(/Hant|TW|HK|MO/.test(browser)?'zh-TW':'zh-CN'):browser.split('-')[0];
-  const code=load('revqora-bio-language',detected);
+  const code=load('revqora-bio-language',Object.hasOwn(aliases,detected)?aliases[detected]:detected);
+  const initial=Object.hasOwn(languages,code)?code:'en';
   if ($('q')) {
     entries=await json('entries');
     for(const id of ['q','category','region','audience']) $(id).oninput=render;
   }
   if ($('socials')) for(const [name,url] of await json('socials')) external($('socials'),name+' ↗',url).className='pill';
-  await select(Object.hasOwn(languages,code)?code:'en');
+  await select(initial);
 }
-start().catch(()=>{notice.textContent='Could not load site data. Please reload.'});
+start().catch(async()=>{
+  const saved=load('revqora-bio-language',navigator.language.split('-')[0]);
+  await select(Object.hasOwn(languages,saved)?saved:'en');
+  notice.textContent=t('Could not load site data. Please reload.');
+});
