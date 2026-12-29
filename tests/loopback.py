@@ -15,6 +15,8 @@ class Proxy(BaseHTTPRequestHandler):
   self.send_header('Access-Control-Allow-Headers','* , authorization')
   self.send_header('Access-Control-Allow-Methods','GET, POST, PATCH, DELETE, PUT, OPTIONS')
   self.end_headers()
-  if self.command!='OPTIONS':self.wfile.write(r.read())
+  if self.command!="OPTIONS":
+   try:self.wfile.write(r.read())
+   except (BrokenPipeError,ConnectionResetError):pass
  do_GET=do_POST=do_PATCH=do_DELETE=do_OPTIONS=do_PUT=run
 ThreadingHTTPServer(('127.0.0.1',5580),Proxy).serve_forever()

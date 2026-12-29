@@ -35,6 +35,19 @@ with sync_playwright() as p:
    page.get_by_role('button',name='Request verification').click()
    page.get_by_text('Test group',exact=True).wait_for()
   if route=='admin':
+   import base64,hmac,hashlib,time,struct
+   page.get_by_role('button',name='Enable two-factor authentication').click()
+   secret=page.locator('#workspace .bio-row form code').inner_text()
+   if time.time()%30>26:time.sleep(5)
+   digest=hmac.new(base64.b32decode(secret+'='*(-len(secret)%8)),struct.pack('>Q',int(time.time()/30)),hashlib.sha1).digest()
+   offset=digest[-1]&15
+   code=(int.from_bytes(digest[offset:offset+4],'big')&0x7fffffff)%1000000
+   page.get_by_label('Verification code').fill(f'{code:06d}')
+   page.get_by_role('button',name='Verify',exact=True).first.click()
+   page.get_by_label('Verification code').wait_for(state='hidden')
+   assert sql(f"select count(*) from auth.mfa_factors where user_id='{uid}' and status='verified'")=='1'
+   assert sql(f"select count(*) from public.notifications where account='{uid}' and message='Security alert'")!='0'
+   print('TOTP verified', flush=True)
    page.get_by_text('New content',exact=True).click()
    page.locator('#workspace select[aria-label=Content]').first.select_option('Announcement')
    page.locator('#workspace input[aria-label=Title]:visible').first.fill('Local QA '+uid)

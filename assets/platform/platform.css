@@ -24,7 +24,8 @@
 .platform .bio-item h3,.platform .bio-item p{margin:4px 0}
 .bio-item small{margin-top:auto}
 .platform .hub-link{flex-direction:row;justify-content:space-between;align-items:center;padding:28px 20px;font-weight:650}
-.platform .hub-link span{font-size:1.45rem}
+.platform .hub-link span{width:.6rem;height:.6rem;flex:none;border-block-start:2px solid;border-inline-end:2px solid;transform:rotate(45deg)}
+[dir=rtl] .platform .hub-link span{transform:rotate(-45deg)}
 .platform .login{max-width:580px;margin-inline:auto}
 .platform .login .bio-form{display:flex;flex-direction:column}
 .platform summary{cursor:pointer;color:var(--accent);padding-block:7px;font-weight:620}

@@ -21,7 +21,7 @@ docker run -d --name rbpg --network rbtest -e POSTGRES_PASSWORD postgres:17-alpi
 for i in {1..60}; do docker exec rbpg pg_isready -h localhost -U postgres && break; sleep 1; done
 sql(){ docker exec -i rbpg psql -U postgres -v ON_ERROR_STOP=1; }
 sed '/^create table auth\./d' tests/postgres.sql | sql
-docker run -d --name rbauth --network rbtest -p 127.0.0.1:5581:9999 -e GOTRUE_DB_DATABASE_URL -e GOTRUE_JWT_SECRET -e GOTRUE_DB_DRIVER=postgres -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL=http://127.0.0.1:5580/auth/v1 -e GOTRUE_SITE_URL=http://127.0.0.1:8241 -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_MAILER_AUTOCONFIRM=true -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true ghcr.io/supabase/gotrue:v2.200.0
+docker run -d --name rbauth --network rbtest -p 127.0.0.1:5581:9999 -e GOTRUE_DB_DATABASE_URL -e GOTRUE_JWT_SECRET -e GOTRUE_MFA_TOTP_ENROLL_ENABLED=true -e GOTRUE_MFA_TOTP_VERIFY_ENABLED=true -e GOTRUE_DB_DRIVER=postgres -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL=http://127.0.0.1:5580/auth/v1 -e GOTRUE_SITE_URL=http://127.0.0.1:8241 -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_MAILER_AUTOCONFIRM=true -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true ghcr.io/supabase/gotrue:v2.200.0
 curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:5581/health
 for f in supabase/migrations/*.sql; do sql <"$f"; done
 docker run -d --name rbrest --network rbtest -p 127.0.0.1:5582:3000 -e PGRST_DB_URI -e PGRST_JWT_SECRET -e PGRST_DB_ANON_ROLE=anon public.ecr.aws/supabase/postgrest:v16.8

@@ -20,7 +20,7 @@ function hub(parent,data){
  const grid=el(parent,'div','','grid');
  for(const name of ['explore','research','paths','toolkit','student','company','admin','search','privacy']){
   const p=link(grid,pages[name],'#bio/'+name,'card bio-item hub-link');
-  el(p,'span','↗').setAttribute('aria-hidden','true');
+  el(p,'span','').setAttribute('aria-hidden','true');
  }
  for(const p of data.filter(x=>x.featured||x.kind==='Announcement'))card(parent,p);
 }
