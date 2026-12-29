@@ -1,0 +1,76 @@
+from inventory import *
+from datetime import datetime
+from urllib.parse import urlsplit
+import html5lib,tinycss2,subprocess
+def unique(items):
+ assert len(dict(items))==len(items),'duplicate JSON key'
+ return dict(items)
+for file in Path('assets').rglob('*.json'):
+ json.loads(file.read_text(),object_pairs_hook=unique)
+en=inventory()
+assert read('en')==en,'regenerate inventory'
+protected=re.compile(r'REVQORA BIO|REVQORA|Revqora Bio|Revqora|Substack|MedTech|WhatsApp|R&D|[0-9]+|≠')
+for code in read('languages'):
+ data=read(code)
+ assert data.keys()==en.keys(),(code,data.keys()^en.keys())
+ for k,v in data.items():
+  assert isinstance(v,str) and v.strip() and '<' not in v,(code,k)
+  assert sorted(protected.findall(v))==sorted(protected.findall(k)),(code,k,v)
+ assert code=='en' or sum(k!=v for k,v in data.items())>len(en)*.9,code
+ print(code,len(data),'keys;',sum(k==v for k,v in data.items()),'identical')
+docs={}
+for f in Path('.').glob('*.html'):
+ s=f.read_text()
+ parser=html5lib.HTMLParser()
+ parser.parse(s)
+ assert not parser.errors,(f,parser.errors)
+ doc=docs[f.name]=BeautifulSoup(s,'html.parser')
+ assert len(doc.select('h1'))==1 and doc.title and doc.select_one('meta[name=description]') and doc.select_one('link[rel=canonical]'),f
+ assert not doc.select('img:not([alt]),script:not([src]):not([type="application/ld+json"])')
+ assert len(doc.select('[id]'))==len({el['id'] for el in doc.select('[id]')})
+for file,doc in docs.items():
+ assert str(doc.nav)==str(docs['index.html'].nav)
+ for tag in doc.select('[href],[src]'):
+  u=urlsplit(tag.get('href',tag.get('src')))
+  if u.scheme:
+   assert u.scheme in ('https','mailto')
+  else:
+   assert Path(u.path or file).is_file(),u
+   if u.fragment:assert docs[u.path or file].find(id=u.fragment),u
+  if tag.get('target')=='_blank':assert 'noopener' in tag['rel']
+articles=docs['daily-brief.html'].select('article')
+assert len(articles)>=19 and articles[-1].span.text=='Introduction'
+links=[x.a['href'] for x in articles]
+assert len(set(links))==len(articles) and all(x.startswith('https://revqorabio.substack.com/p/') for x in links)
+prev=None
+for n,article in enumerate(articles[:-1]):
+ number=f'{len(articles)-1-n:03}'
+ assert article['id']=='edition-'+number
+ prefix=('Latest edition · ' if n==0 else '')+'Edition #'+number+' · '
+ assert article.span.text.startswith(prefix)
+ date=datetime.strptime(article.span.text.removeprefix(prefix),'%d %B %Y')
+ assert not prev or date<prev
+ prev=date
+ if n<2:
+  home=docs['index.html'].select('#daily-brief article')[n]
+  assert (home.span.text,home.h3.text,home.a['href'])==(article.span.text,article.h2.text,links[n])
+for path in Path('assets').glob('*.css'):
+ for rule in tinycss2.parse_stylesheet(path.read_text(),skip_comments=True,skip_whitespace=True):
+  assert rule.type!='error'
+  if rule.type=='qualified-rule':assert not any(x.type=='error' for x in tinycss2.parse_declaration_list(rule.content))
+subprocess.run(['node','--check','assets/site.js'],check=True)
+print(len(docs),'pages;',len(links),'articles')
+baseline=json.load(open('scripts/protected.json'))
+for file,doc in docs.items():
+ urls={x['href'] for x in doc.select('a[href]')}
+ for url in baseline.get(file,[]):
+  if file=='index.html' and 'substack.com/p/' in url:continue
+  assert url in urls,(file,url)
+for key,(date,url) in baseline['archive'].items():
+ article=docs['daily-brief.html'].find(id=key)
+ assert article.span.text.endswith(' · '+date) and article.a['href']==url,key
+entries=json.load(open('assets/entries.json'))
+for row in baseline['directory']:assert row in [x[:4]+x[5:] for x in entries],row
+for row in baseline['socials']:assert row in json.load(open('assets/socials.json'))
+for row in entries+json.load(open('assets/socials.json')):assert row[-1].startswith('https://')
+print('Original URLs, edition dates, resource identities and filters preserved')
