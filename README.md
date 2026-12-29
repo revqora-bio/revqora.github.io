@@ -1,5 +1,7 @@
 # REVQORA BIO
 
+[Platform architecture, testing and release gates](docs/PLATFORM.md) · [Baseline](docs/BASELINE.md)
+
 [Public site](https://revqora-bio.github.io/revqorabio.github.io/) · [Repository](https://github.com/revqora-bio/revqorabio.github.io)
 
 ## Architecture and review status

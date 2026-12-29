@@ -34,7 +34,16 @@ do $$begin
  assert exists(select from public.feed() t where t->>'title'='Synthetic');
 end$$;
 insert into public.bookmarks values(auth.uid(),:'post');
+do $$begin
+ begin
+  insert into storage.objects(bucket_id,name) values('rb-private',auth.uid()::text||'/aa-bb.pdf');
+  raise exception 'Upload validation bypass';
+ exception when insufficient_privilege then null;
+ end;
+end$$;
+reset role;
 insert into storage.objects(bucket_id,name) values('rb-private',auth.uid()::text||'/aa-bb.pdf');
+set local role authenticated;
 select public.manage('apply',jsonb_build_object('id',:'post','document',auth.uid()::text||'/aa-bb.pdf')) as app \gset
 set local request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000003"}';
 do $$begin

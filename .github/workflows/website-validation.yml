@@ -92,3 +92,25 @@ jobs:
           for file in tests/postgres.sql supabase/migrations/*.sql tests/permissions.sql; do
             psql -X -h localhost -U postgres -v ON_ERROR_STOP=1 -f "$file"
           done
+
+  integration:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: |
+          deno check --frozen --node-modules-dir=auto supabase/functions/*/index.ts
+          deno test --allow-read=assets/platform/icon192.png tests/upload_test.ts
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          bash tests/integration.sh

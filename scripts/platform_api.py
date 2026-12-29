@@ -52,6 +52,11 @@ def check():
  assert visible()
  call('rest/v1/bookmarks',dict(account=student,post=post),s)
  assert not rows(t,'bookmarks')
+ call('rest/v1/profiles?id=eq.'+student,dict(alerts=True,interests='Test'),s,'PATCH')
+ sql('select public.maintain();select public.maintain()')
+ assert len(rows(s,'notifications?message=eq.New%20match&post=eq.'+post))==1
+ call('rest/v1/progress',dict(account=student,track='Research',step='Study'),s)
+ assert not rows(t,'progress')
  rpc(t,'apply',True,id=post,document=student+'/file.pdf')
  path=student+'/'+str(uuid4())+'.pdf'
  sql(f"insert into storage.objects(bucket_id,name) values('rb-private','{path}')")

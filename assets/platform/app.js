@@ -65,6 +65,8 @@ async function render(){
    if(!ready||v!==revision)return;
   }
   navigation();
+  const notice=document.getElementById("static-privacy");
+  if(config&&notice){notice.replaceChildren();route(notice,"privacy")}
   if(!active){
    if(!config)return;
    const kind={'index.html':'Homepage','daily-brief.html':'Daily Bio Brief','career-resources.html':'Career resource','opportunities.html':'Opportunities'}[location.pathname.split('/').pop()||'index.html'];

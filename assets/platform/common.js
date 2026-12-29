@@ -97,9 +97,9 @@ export async function upload(file,bucket='rb-private'){
  if(!ext||!Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').startsWith(magic)||
    (ext==='webp'&&String.fromCharCode(...bytes.slice(8))!=='WEBP')||
    (bucket==='rb-private'&&ext!=='pdf'))throw Error('File type');
- const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
- await ok(db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false}));
- return path;
+ const body=new FormData();
+ body.set('file',file);body.set('bucket',bucket);
+ return (await ok(db.functions.invoke('upload',{body}))).path;
 }
 export function attachment(p,path,bucket='rb-media'){
  if(!path||!db)return;

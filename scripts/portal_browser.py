@@ -14,7 +14,7 @@ with sync_playwright() as p:
   page.set_default_timeout(10000)
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.on('response',lambda r: print('HTTP',r.status,r.url.split('?')[0]) if r.status>=400 else None)
+  page.on('response',lambda r: errors.append(r.status) if r.status>=400 and '/storage/v1/' not in r.url else None)
   page.goto('http://127.0.0.1:8241/index.html#bio/'+route)
   page.locator('.login input[type=email]').fill(creds['email'])
   page.locator('.login input[type=password]').fill(creds['password'])
@@ -34,6 +34,15 @@ with sync_playwright() as p:
    for label,value in [('Organization','Test group'),('Website','https://example.org/'+uid),('Verification evidence','Synthetic')]:page.get_by_label(label,exact=True).fill(value)
    page.get_by_role('button',name='Request verification').click()
    page.get_by_text('Test group',exact=True).wait_for()
+  if route=='admin':
+   page.get_by_text('New content',exact=True).click()
+   page.locator('#workspace select[aria-label=Content]').first.select_option('Announcement')
+   page.locator('#workspace input[aria-label=Title]:visible').first.fill('Local QA '+uid)
+   page.locator('#workspace textarea[aria-label=Description]:visible').last.fill('**Test** <img src=x onerror=alert(1)>')
+   page.get_by_role('button',name='Preview').first.click()
+   assert not page.locator('img[src=x]').count()
+   page.locator('#workspace details[open] form').last.get_by_role('button',name='Save',exact=True).click()
+   page.get_by_text('Draft · Local QA '+uid,exact=True).wait_for()
   assert not errors,errors
   page.goto('http://127.0.0.1:8241/index.html#bio/'+route)
   page.get_by_role('button',name='Sign out').click()
