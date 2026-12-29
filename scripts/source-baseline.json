@@ -1,0 +1,38 @@
+{
+  "https://www.training.nih.gov/research-training/pb/sip/": {
+    "fingerprint": "df83606b9ecb44135ad2be80861cd3dac949fc1bbc9dd1d487a35d679a968457",
+    "links": [
+      "https://www.training.nih.gov/additional-summer-programs/",
+      "https://www.training.nih.gov/career-services/",
+      "https://www.training.nih.gov/mentoring/",
+      "https://www.training.nih.gov/research-training/pb/sip/",
+      "https://www.training.nih.gov/skills/",
+      "https://www.training.nih.gov/staff-directory/natasha-hill/",
+      "https://www.training.nih.gov/staff-directory/natasha-lugo-escobar/",
+      "https://www.training.nih.gov/wellbeing/"
+    ]
+  },
+  "https://www.training.nih.gov/research-training/pb/pb/": {
+    "fingerprint": "6ef3427b7c7970b2b5a948a77785bb7cca3f2ce45d19499519901eb51973084b",
+    "links": [
+      "https://www.training.nih.gov/events/webinar-pb-012027/",
+      "https://www.training.nih.gov/mentoring/",
+      "https://www.training.nih.gov/research-training/pb/pb/",
+      "https://www.training.nih.gov/skills/",
+      "https://www.training.nih.gov/staff-directory/natasha-lugo-escobar/",
+      "https://www.training.nih.gov/wellbeing/"
+    ]
+  },
+  "https://www.embl.org/about/info/undergraduates/": {
+    "fingerprint": "7ec5cb8964db8520a022962c79c4719e560134ba018db8716446f4421ff3a01e",
+    "links": [
+      "https://www.embl.org/about/info/embl-international-phd-programme/"
+    ]
+  },
+  "https://www.ebi.ac.uk/research/": {
+    "fingerprint": "ffd447a39bc9f46030c941441ad39a3ea0c00701fff94b08b57d4c00e30adf6a",
+    "links": [
+      "https://www.ebi.ac.uk/research/eipp"
+    ]
+  }
+}

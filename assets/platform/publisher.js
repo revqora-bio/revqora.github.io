@@ -167,6 +167,20 @@ export async function admin(parent){
  }
  editor(parent,null);
  const q=collapsible(parent,tr('Source monitoring'));
+ const report=field(q,'File','file');report.accept='.json';
+ button(q,'Upload',async()=>{
+  const file=report.files[0];
+  if(!file||file.size>1000000)return toast('Choose a file');
+  const records=JSON.parse(await file.text());
+  if(!Array.isArray(records)||records.length>100)throw Error('Invalid report');
+  const seen=new Set((await rows('source_queue')).map(x=>x.fingerprint));
+  const updates=[];
+  for(const {source,fingerprint,candidate,changed} of records){
+   if(changed&&!seen.has(fingerprint)&&candidate){updates.push({source,fingerprint,candidate});seen.add(fingerprint)}
+  }
+  if(updates.length)await ok(db.from('source_queue').insert(updates));
+  refresh();toast('Saved');
+ });
  for(const item of await rows('source_queue')){
   link(q,'Source',item.source);el(q,'pre',JSON.stringify(item.candidate,null,2));el(q,'p',tr(item.state));
   button(q,'Archive',async()=>{await ok(db.from('source_queue').update({state:'Archived'}).eq('id',item.id));refresh()});
