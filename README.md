@@ -1,13 +1,53 @@
-# Revqora Bio
-Static starter website. No build, API key, account system, or paid service required.
+# REVQORA BIO
 
-## Publish
-This repository uses the project website URL https://revqora-bio.github.io/revqorabio.github.io/. The site files `index.html`, `logo.webp` and `banner.webp` are stored at the repository root. In Settings → Pages, select Deploy from a branch → main → / (root) → Save. GitHub will show the deployed address.
+[Public site](https://revqora-bio.github.io/revqorabio.github.io/) · [Repository](https://github.com/revqora-bio/revqorabio.github.io)
 
-## Edit
-The `entries` array in index.html powers the directory. Add verified opportunity records only after confirming the original source, dates and eligibility; the initial entries are source directories, not active listings. Social links should be verified by the owner. Newsletter signup and automated updates are not implemented. Review editorial and privacy notices before publishing.
+## Architecture and review status
 
+Five static English HTML pages share assets/site.css and assets/site.js. The logo and banner remain local. The separate [REVQORA parent site](./revqora/) is independent. The directory lists resource portals, not verified open vacancies. Substack hosts the newsletter and articles. External pages and text inside the brand artwork retain their original language.
 
-## Revqora parent brand
+The language menu reads assets/i18n/languages.json, then fetches just the chosen dictionary with revalidation. English is available directly in HTML. Text nodes and allowed attributes are updated without interpreting HTML. The browser stores theme and language locally. With scripts disabled the directory shows its English fallback links. The selector uses a native dialog, tab navigation and Escape. Arabic and Urdu use RTL. Use a current browser with Intl.DisplayNames and dialog support.
 
-The emerging Revqora parent-brand website is maintained **in this company organization**, at [the Revqora subsite](./revqora/). Revqora Bio retains its separate original approved emblem and existing website. NephroGuard AI remains in Siddhartha's personal GitHub account and is linked as a creator-led research prototype, not transferred to this organization.
+Supported locale identifiers are en, hi, kn, ta, te, ml, mr, bn, gu, pa, ur, es, fr, de, it, pt, ar, ru, zh-CN, zh-TW, ja, ko, nl, tr, id, th and vi. The English URL is canonical. Crawlers and social previews may only see English. There are no distinct indexed translation URLs. GitHub Pages project-level robots.txt does not control the host root.
+
+**Translation review required before release.** Non-English files contain machine drafts and editorial corrections. Initial offline drafts used Meta AI's [NLLB-200 distilled 600M](https://huggingface.co/facebook/nllb-200-distilled-600M) via [CTranslate2 conversion](https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8). Model license [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The model is intended for research, has limitations with medical and legal terminology and is neither shipped nor called by the site or CI. Review scientific terms, disclaimers, nuance and intended usage before publication. No human verification is claimed.
+
+## Local validation
+
+Use Python 3.12, Node 22 and a local HTTP server. In the root directory run
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+npm ci --ignore-scripts
+python -m playwright install --with-deps chromium
+python -m http.server 8241 --bind 127.0.0.1
+```
+
+From another shell in the root run
+
+```sh
+. .venv/bin/activate
+python scripts/inventory.py
+python scripts/sync.py
+python scripts/validate.py
+python scripts/repair_test.py
+python scripts/browser.py
+python scripts/fallback.py
+python scripts/archive_test.py
+python scripts/links.py
+npm audit
+git diff --check
+```
+
+The browser suite uses system chromium when available. Set CHROME to override it. Pass locale codes as arguments for a subset. Screenshots go to evidence/. Automated axe checks cover representative languages and cannot establish full WCAG conformance. External checks retry failures. Review RETRY responses manually, especially access restrictions. Two matching 404 or 410 responses fail the check. Never remove a listing on an automated result alone.
+
+## Publishing and localization
+
+1. Create a correction branch from current main. In daily-brief.html copy one numbered article in the compact grid. Give it the next sequential edition ID, verified publication date in English, original headline and direct Substack URL. Keep the unnumbered introduction last. For a resource edit assets/entries.json using the existing name, category, region, audience tokens, description and HTTPS URL structure. Keep filter values stable. Verify eligibility and dates at the source.
+2. Run scripts/sync.py with Python. It sorts contiguous edition numbers, formats dates, refreshes the latest two cards and social metadata, and normalizes dictionaries. It refuses conflicting duplicates. Check scripts/protected.json against source evidence before explicitly accepting changes to protected records.
+3. Run scripts/inventory.py. The exact English text is its own version key. Changed strings produce missing and obsolete entries in coverage.json. Review glossary candidates and add approved terms to assets/i18n/glossary.json. Each term maps to its translation in the locale file. Add new runtime phrases to interface.json. To add a locale, register its native name, supply a full dictionary and update RTL and browser mapping as necessary. The English noscript fallback and technical failure messages remain English.
+4. No approved production translation engine is configured. Use the coverage report to translate only changed keys with an authorized provider or editor. Review full sentences against the glossary, especially negation, dates and restrictions. Remove obsolete keys after review. Missing keys display English with a warning and fail validation. Tests check protected tokens and original records, not semantic equivalence.
+5. Run all checks above. Inspect the diff and screenshots, commit the reviewed files and open a pull request. Website validation runs on PRs, main and fix branches, weekly and manually. The separate repair workflow can suggest a draft PR for deterministic drift on main when repository settings allow Actions to create PRs. It never merges. Delete the generated branch after resolving it to allow another proposal. Trigger validation manually for bot-created PRs.
+6. Merge only after review and passing checks. Pages is configured for main at the repository root. Verify the Pages build SHA, run python scripts/live.py and run the browser suite with BASE=https://revqora-bio.github.io/revqorabio.github.io/ after the site updates. Recheck external destinations. To roll back, create a branch from main, use git revert on the faulty commit (with -m 1 for a merge), validate and merge the revert. Never rewrite production history.

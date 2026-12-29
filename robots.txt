@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /revqorabio.github.io/
+Sitemap: https://revqora-bio.github.io/revqorabio.github.io/sitemap.xml
