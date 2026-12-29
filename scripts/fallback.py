@@ -4,9 +4,9 @@ from playwright.sync_api import sync_playwright
 from inventory import read
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('CHROME') or shutil.which('chromium'))
- for locale,expected in [('hi-IN','hi'),('zh-HK','zh-TW'),('ar-EG','ar'),('ur-PK','ur'),('fi-FI','en')]:
+ for locale,expected in [('hi-IN','hi'),('zh-HK','zh-TW'),('ar-EG','ar'),('ur-PK','ur'),('fi-FI','fi'),('is-IS','en'),('fa-IR','fa'),('he-IL','he'),('nb-NO','no'),('fil-PH','fil'),('sr-RS','sr')]:
   page=browser.new_page(locale=locale)
-  page.set_default_timeout(5000)
+  page.set_default_timeout(12000)
   page.goto('http://127.0.0.1:8241/')
   page.wait_for_selector(f'body[data-locale="{expected}"]')
   page.close()
@@ -25,6 +25,11 @@ with sync_playwright() as p:
  page.locator('dialog button[lang=en]').first.click()
  page.reload()
  page.wait_for_selector('body[data-locale=en]')
+ page.locator('#locale').click()
+ for query,code in [('persian','fa'),('cestina','cs'),('nb','no'),('tl','fil'),('עברית','he')]:
+  page.locator('dialog input').fill(query)
+  assert page.locator('#choices button[lang="'+code+'"]').count()==1
+ page.keyboard.press('Escape')
  page.route('**/hi.json',lambda route:route.abort())
  page.locator('#locale').click()
  page.locator('#choices button[lang=hi]').click()

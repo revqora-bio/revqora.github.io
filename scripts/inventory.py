@@ -25,7 +25,7 @@ if __name__=='__main__':
  for lang in read('languages'):
   path=root/(lang+'.json')
   data=read(lang) if path.exists() else {}
-  report[lang]={'missing':[k for k in en if not data.get(k)],'obsolete':sorted(data.keys()-en.keys())}
+  report[lang]={'total':len(en),'covered':sum(bool(data.get(k)) for k in en),'glossary':sum(bool(data.get(k)) for k in read('glossary')),'missing':[k for k in en if not data.get(k)],'obsolete':sorted(data.keys()-en.keys())}
  # Surface title-cased technical phrases for editorial approval. Do not
  # silently accept a dictionary candidate as a clinical definition.
  terms={x.casefold() for x in read('glossary')}

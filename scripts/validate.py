@@ -10,13 +10,26 @@ for file in Path('assets').rglob('*.json'):
 en=inventory()
 assert read('en')==en,'regenerate inventory'
 protected=re.compile(r'REVQORA BIO|REVQORA|Revqora Bio|Revqora|Substack|MedTech|WhatsApp|R&D|[0-9]+|≠')
-for code in read('languages'):
+languages=read('languages')
+expected=set('en hi kn ta te ml mr bn gu pa ur es fr de it pt ar ru zh-CN zh-TW ja ko nl tr id th vi sw fa pl uk el he fil ro cs hu sv da fi no sk hr sr bg ms my ne si am'.split())
+assert set(languages)==expected, expected^set(languages)
+assert {p.stem for p in root.glob('*.json')}==expected|{'interface','languages','glossary'}
+assert len(set(languages.values()))==50 and all(x.strip() for x in languages.values())
+glossary=read('glossary')
+assert len(set(glossary))==len(glossary)>=20
+# Short cognates and geographic names that legitimately match English.
+same=json.load(open('scripts/shared-spellings.json'))
+for code in languages:
  data=read(code)
  assert data.keys()==en.keys(),(code,data.keys()^en.keys())
  for k,v in data.items():
   assert isinstance(v,str) and v.strip() and '<' not in v,(code,k)
   assert sorted(protected.findall(v))==sorted(protected.findall(k)),(code,k,v)
- assert code=='en' or sum(k!=v for k,v in data.items())>len(en)*.9,code
+  assert not re.search(r'\b(?:TODO|TBD|FIXME|TRANSLATE_ME)\b|\{\{|�',v),(code,k,v)
+ if code!='en':
+  identical={k for k,v in data.items() if k.casefold()==v.strip().casefold()}
+  assert identical==set(same.get(code,[])),(code,'check identical values',identical^set(same.get(code,[])))
+  assert all(data[k]!=k for k in glossary),code
  print(code,len(data),'keys;',sum(k==v for k,v in data.items()),'identical')
 docs={}
 for f in Path('.').glob('*.html'):
@@ -27,6 +40,8 @@ for f in Path('.').glob('*.html'):
  doc=docs[f.name]=BeautifulSoup(s,'html.parser')
  assert len(doc.select('h1'))==1 and doc.title and doc.select_one('meta[name=description]') and doc.select_one('link[rel=canonical]'),f
  assert not doc.select('img:not([alt]),script:not([src]):not([type="application/ld+json"])')
+ for el in doc.select('nav, input, select, button'):
+  assert el.get('aria-label','').strip() in en,(file,el.name)
  assert len(doc.select('[id]'))==len({el['id'] for el in doc.select('[id]')})
 for file,doc in docs.items():
  assert str(doc.nav)==str(docs['index.html'].nav)

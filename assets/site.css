@@ -25,3 +25,9 @@ dialog h2{font-size:1.25rem}
 #notice{margin:0 0 8px;font-size:.9rem}
 #notice:empty{display:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#choices{max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;padding:4px;scroll-padding:6px}
+#choices button{min-width:0;min-height:44px;line-height:1.5;overflow-wrap:anywhere}
+dialog{overscroll-behavior:contain}
+#locale span{min-width:0}
+:lang(my),:lang(si){line-height:1.8;letter-spacing:normal}
+[dir=rtl] .tag{letter-spacing:normal}

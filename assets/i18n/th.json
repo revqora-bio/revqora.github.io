@@ -151,5 +151,7 @@
   "Visit source ↗": "แหล่งการเยี่ยมชม ↗",
   "We aim to link to original sources, distinguish research from established evidence, and identify paid opportunities and sponsorships. Verify deadlines and requirements with organizers. Send corrections by email. We do not guarantee placements or endorse every external listing.": "เราตั้งเป้าที่จะเชื่อมต่อกับแหล่งเดิม การแยกการวิจัยจากหลักฐานที่พิสูจน์ และระบุโอกาสและการสนับสนุนที่จ่ายเงิน ตรวจสอบกําหนดเวลาและความต้องการกับผู้จัด ส่งข้อแก้ไขทางอีเมล เราไม่รับประกันการจัดจ้าง หรือรองรับการจัดจดหมายภายนอกทุกรายการ",
   "resources": "รายการ",
-  "© 2026 Revqora Bio. An initiative by Revqora.": "© 2026 Revqora Bio. เป็นการเริ่มต้นของ Revqora."
+  "© 2026 Revqora Bio. An initiative by Revqora.": "© 2026 Revqora Bio. เป็นการเริ่มต้นของ Revqora.",
+  "Translation unavailable. Please retry.": "ไม่สามารถแปลได้ โปรดลองอีกครั้ง",
+  "Could not load site data. Please reload.": "โหลดข้อมูลเว็บไซต์ไม่สำเร็จ โปรดโหลดหน้าเว็บอีกครั้ง"
 }
