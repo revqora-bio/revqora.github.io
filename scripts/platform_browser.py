@@ -83,6 +83,7 @@ with sync_playwright() as engine:
  page.wait_for_function("!!navigator.serviceWorker.controller")
  page.context.set_offline(True)
  page.goto(base+'index.html#bio/explore')
+ page.reload()  # Force a document request with the bookmark fragment while offline.
  page.wait_for_selector('.bio-item')
  assert page.get_by_text('You are offline.',exact=True).is_visible()
  assert not errors,errors

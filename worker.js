@@ -11,6 +11,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
  const r=event.request;
  const url=new URL(r.url);
+ url.hash=""; // Navigation fragments identify views within the same cached document.
  if(r.method!=='GET'||url.origin!==location.origin||url.search||r.headers.has('authorization'))return;
  const relative=url.href.slice(self.registration.scope.length);
  if(!url.href.startsWith(self.registration.scope)||(!urls.has(url.href)&&relative!==''&&!/^assets\/(i18n|platform\/locales)\/[a-zA-Z-]+\.json$/.test(relative)))return;
