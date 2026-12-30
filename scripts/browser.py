@@ -38,6 +38,10 @@ with sync_playwright() as p:
    assert page.locator('nav').get_attribute('aria-label')==data['Main navigation']
    assert page.locator('main').evaluate('el=>!el.innerText.includes("�")')
    assert page.title().endswith(' | REVQORA BIO')
+   if f.name=='index.html':
+    parent=page.locator('a[href="./revqora/"]')
+    assert parent.count()==1 and parent.is_visible()
+    assert parent.inner_text()==data['REVQORA parent brand'],code
    if f.name=='daily-brief.html':assert page.locator('article a[href^="https://revqorabio.substack.com/p/"]').count()>=19
    if f.name=='opportunities.html':
     page.select_option('#category','Research')

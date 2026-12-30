@@ -1,6 +1,6 @@
 from inventory import *
 from datetime import datetime
-from urllib.parse import urlsplit
+from urllib.parse import unquote,urlsplit
 import html5lib,tinycss2,subprocess
 def unique(items):
  assert len(dict(items))==len(items),'duplicate JSON key'
@@ -32,26 +32,42 @@ for code in languages:
   assert all(data[k]!=k for k in glossary),code
  print(code,len(data),'keys;',sum(k==v for k,v in data.items()),'identical')
 docs={}
-for f in Path('.').glob('*.html'):
+site=Path.cwd().resolve()
+parent=Path('revqora/index.html')
+required={'index.html','about.html','daily-brief.html','opportunities.html','career-resources.html',parent.as_posix()}
+assert all(Path(page).is_file() for page in required),[p for p in required if not Path(p).is_file()]
+for f in [*Path('.').glob('*.html'),parent]:
  s=f.read_text()
  parser=html5lib.HTMLParser()
  parser.parse(s)
  assert not parser.errors,(f,parser.errors)
- doc=docs[f.name]=BeautifulSoup(s,'html.parser')
- assert len(doc.select('h1'))==1 and doc.title and doc.select_one('meta[name=description]') and doc.select_one('link[rel=canonical]'),f
+ doc=docs[f.as_posix()]=BeautifulSoup(s,'html.parser')
+ assert doc.html.get('lang')=='en' and len(doc.select('title'))==1 and doc.title.get_text(strip=True),f
+ description=doc.select_one('meta[name=description][content]')
+ assert description and description['content'].strip(),f
+ assert len(doc.select('[id]'))==len({el['id'] for el in doc.select('[id]')}),f
+ if f==parent:continue  # Independent site, without the BIO navigation or dictionaries.
+ assert len(doc.select('h1'))==1 and doc.select_one('link[rel=canonical]'),f
  assert not doc.select('img:not([alt]),script:not([src]):not([type="application/ld+json"])')
  for el in doc.select('nav, input, select, button'):
-  assert el.get('aria-label','').strip() in en,(file,el.name)
- assert len(doc.select('[id]'))==len({el['id'] for el in doc.select('[id]')})
+  assert el.get('aria-label','').strip() in en,(f,el.name)
 for file,doc in docs.items():
- assert str(doc.nav)==str(docs['index.html'].nav)
+ if file!=parent.as_posix():assert str(doc.nav)==str(docs['index.html'].nav)
  for tag in doc.select('[href],[src]'):
   u=urlsplit(tag.get('href',tag.get('src')))
   if u.scheme:
    assert u.scheme in ('https','mailto')
   else:
-   assert Path(u.path or file).is_file(),u
-   if u.fragment:assert docs[u.path or file].find(id=u.fragment),u
+   # Pages serves relative directory links through their index documents.
+   path=unquote(u.path)
+   assert not u.netloc and not Path(path).is_absolute() and '\\' not in path,(file,u)
+   target=Path(file).parent/path if path else Path(file)
+   if target.is_dir():target=target/'index.html'
+   target=target.resolve()
+   assert target.is_relative_to(site) and target.is_file(),(file,u)
+   if u.fragment:
+    dest=target.relative_to(site).as_posix()
+    assert dest in docs and docs[dest].find(id=unquote(u.fragment)),(file,u)
   if tag.get('target')=='_blank':assert 'noopener' in tag['rel']
 articles=docs['daily-brief.html'].select('article')
 assert len(articles)>=19 and articles[-1].span.text=='Introduction'
@@ -69,7 +85,7 @@ for n,article in enumerate(articles[:-1]):
  if n<2:
   home=docs['index.html'].select('#daily-brief article')[n]
   assert (home.span.text,home.h3.text,home.a['href'])==(article.span.text,article.h2.text,links[n])
-for path in Path('assets').glob('*.css'):
+for path in Path('assets').rglob('*.css'):
  for rule in tinycss2.parse_stylesheet(path.read_text(),skip_comments=True,skip_whitespace=True):
   assert rule.type!='error'
   if rule.type=='qualified-rule':assert not any(x.type=='error' for x in tinycss2.parse_declaration_list(rule.content))
