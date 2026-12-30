@@ -22,7 +22,7 @@ Use Python 3.12, Node 22, Docker and Deno 2. Install requirements.txt with pip, 
        select cron.schedule('revqora-daily','16 3 * * *','select public.maintain()');
 
 3. Run supabase functions deploy upload and supabase functions deploy delete-self. Verify JWT signing compatibility and the built-in environment secrets. Confirm both buckets are private. Check unauthorized and cross-tenant reads, short-lived URLs, uploads, withdrawal, deletion, orphan cleanup and retention with isolated accounts. Add malware scanning and quotas before accepting public uploads.
-4. Set Auth Site URL to https://revqora-bio.github.io/revqorabio.github.io/ and allow that base followed by index.html?reset=1, index.html?portal=Student%20portal and index.html?portal=Company%20portal. Enable email confirmation, verified SMTP, abuse limits and TOTP. Test actual confirmation, recovery and MFA. Verify the existing owner's identity out of band, confirmed email and UUID before a database owner runs this once in the private SQL editor.
+4. Set Auth Site URL to https://revqora-bio.github.io/revqora.github.io/ and allow that base followed by index.html?reset=1, index.html?portal=Student%20portal and index.html?portal=Company%20portal. Enable email confirmation, verified SMTP, abuse limits and TOTP. Test actual confirmation, recovery and MFA. Verify the existing owner's identity out of band, confirmed email and UUID before a database owner runs this once in the private SQL editor.
 
        select rb.bootstrap('<verified UUID>'::uuid,'<verified owner email>');
 

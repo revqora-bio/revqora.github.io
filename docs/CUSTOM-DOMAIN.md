@@ -1,6 +1,6 @@
 # REVQORA BIO · custom domain and Supabase activation
 
-**Current mode is public static content with disconnected accounts.** Project `zpzzzxqgscrutkhkufkt` is reserved in Mumbai, organization `vymszoamtpbkblqtlzfu`. Preserve it. Nothing in this document authorizes a hosted change. The existing Pages URL is https://revqora-bio.github.io/revqorabio.github.io/. The instructions below supersede the old Pages-origin examples in PLATFORM.md for a custom-domain launch.
+**Current mode is public static content with disconnected accounts.** Project `zpzzzxqgscrutkhkufkt` is reserved in Mumbai, organization `vymszoamtpbkblqtlzfu`. Preserve it. Nothing in this document authorizes a hosted change. The existing Pages URL is https://revqora-bio.github.io/revqora.github.io/. The instructions below supersede the old Pages-origin examples in PLATFORM.md for a custom-domain launch.
 
 ## Local work now
 

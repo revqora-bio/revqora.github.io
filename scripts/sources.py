@@ -10,7 +10,7 @@ agent='RevqoraBioMonitor'
 hosts={'www.training.nih.gov','www.embl.org','www.ebi.ac.uk'}
 def fetch(url):
  assert urlsplit(url).scheme=='https' and urlsplit(url).netloc in hosts
- with build_opener(NoRedirect).open(Request(url,headers={'User-Agent':agent+' (+https://revqora-bio.github.io/revqorabio.github.io/)'}),timeout=12) as r:
+ with build_opener(NoRedirect).open(Request(url,headers={'User-Agent':agent+' (+https://revqora-bio.github.io/revqora.github.io/)'}),timeout=12) as r:
   data=r.read(1800001)
   if len(data)>1800000:raise ValueError('Source exceeds limit')
   return data.decode('utf8',errors='replace')
