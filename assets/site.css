@@ -31,3 +31,14 @@ dialog{overscroll-behavior:contain}
 #locale span{min-width:0}
 :lang(my),:lang(si){line-height:1.8;letter-spacing:normal}
 [dir=rtl] .tag{letter-spacing:normal}
+
+/* Shared legal navigation and English reading column */
+.legal-links{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;margin-block-end:1rem}
+.legal-links a{display:inline-flex;align-items:center;min-height:44px}
+.legal-copy{max-width:72ch;margin-inline:auto;line-height:1.75;overflow-wrap:anywhere}
+.legal-copy h1{font-size:clamp(2rem,6vw,3.75rem);margin-block:1.25rem .5rem}
+.legal-copy h2{font-size:clamp(1.25rem,3vw,1.6rem);margin-block:2rem .5rem;line-height:1.3}
+.legal-note{padding-inline-start:1rem;border-inline-start:3px solid var(--accent)}
+:is(.legal-copy,.legal-links) a{text-decoration:underline;text-underline-offset:.2em}
+:is(.legal-copy,.legal-links) a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#contact{scroll-margin-top:8rem}

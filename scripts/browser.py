@@ -7,7 +7,7 @@ out=Path('evidence')
 out.mkdir(exist_ok=True)
 errors=[]
 langs=read('languages')
-widths=[320,375,390,768,1024,1440,1920]
+widths=[320,360,375,390,768,1024,1440,1920]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('CHROME') or shutil.which('chromium'))
  page=browser.new_page(locale='is-IS')
@@ -38,6 +38,14 @@ with sync_playwright() as p:
    assert page.locator('nav').get_attribute('aria-label')==data['Main navigation']
    assert page.locator('main').evaluate('el=>!el.innerText.includes("�")')
    assert page.title().endswith(' | REVQORA BIO')
+   assert page.locator('footer .legal-links a').evaluate_all(
+    'links=>links.map(a=>a.getAttribute("href"))'
+   )==['privacy-policy.html','terms.html','about.html#contact']
+   if f.name in ('privacy-policy.html','terms.html'):
+    copy=page.locator('article.legal-copy[lang="en"][dir="ltr"]')
+    assert copy.is_visible() and 'English version controls' in copy.inner_text()
+    assert copy.locator('time[datetime="2026-12-31"]').all_text_contents()==['31 December 2026']*2
+    assert not page.locator('form, iframe').count()
    # Keep the unfinished parent site out of every localized BIO page.
    assert not page.evaluate("""() => {
      const parent = new URL('revqora/', document.baseURI).href;
@@ -77,7 +85,7 @@ with sync_playwright() as p:
    assert page.locator('#choices button').first.evaluate('el=>document.activeElement===el')
    page.keyboard.press('Escape')
    assert page.locator('#locale').evaluate('el=>document.activeElement===el')
-  print(code,'35 viewport checks, cumulative errors',len(errors),errors[-2:],flush=True)
+  print(code,(index+1)*len(widths),'viewport checks, cumulative errors',len(errors),errors[-2:],flush=True)
  page.locator('#locale').click()
  page.locator('dialog button[lang=en]').first.click()
  page.wait_for_selector('body[data-locale=en]')

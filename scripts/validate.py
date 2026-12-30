@@ -1,3 +1,4 @@
+from xml.etree import ElementTree
 from inventory import *
 from datetime import datetime
 from urllib.parse import unquote,urlsplit
@@ -34,7 +35,7 @@ for code in languages:
 docs={}
 site=Path.cwd().resolve()
 parent=Path('revqora/index.html')
-required={'index.html','about.html','daily-brief.html','opportunities.html','career-resources.html',parent.as_posix()}
+required={'privacy-policy.html','terms.html','index.html','about.html','daily-brief.html','opportunities.html','career-resources.html',parent.as_posix()}
 assert all(Path(page).is_file() for page in required),[p for p in required if not Path(p).is_file()]
 for f in [*Path('.').glob('*.html'),parent]:
  s=f.read_text()
@@ -51,6 +52,16 @@ for f in [*Path('.').glob('*.html'),parent]:
  assert not doc.select('img:not([alt]),script:not([src]):not([type="application/ld+json"])')
  for el in doc.select('nav, input, select, button'):
   assert el.get('aria-label','').strip() in en,(f,el.name)
+base='https://revqora-bio.github.io/revqora.github.io/'
+locations={loc.text for loc in ElementTree.parse('sitemap.xml').findall('.//{*}loc')}
+assert 'Sitemap: '+base+'sitemap.xml' in Path('robots.txt').read_text()
+for name in ('privacy-policy.html','terms.html'):
+ doc=docs[name]
+ assert doc.select_one('[rel=canonical]')['href']==doc.select_one('[property="og:url"]')['content']==base+name
+ assert base+name in locations and doc.select_one('article[lang=en][translate=no]')
+ assert not doc.select('iframe,form,script[src^=http]')
+ assert doc.select_one('[property="og:title"]')['content']==doc.title.text
+ assert doc.select_one('[property="og:description"]')['content']==doc.select_one('[name=description]')['content']
 for file,doc in docs.items():
  if file!=parent.as_posix():assert str(doc.nav)==str(docs['index.html'].nav)
  for tag in doc.select('[href],[src]'):
