@@ -1,6 +1,7 @@
 import {el,link,tr,locale} from './common.js';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const nav=document.querySelector('nav');
+const narrow=matchMedia('(max-width:1250px)');
 const originals=[...nav.querySelectorAll('a:not(.brand)')];
 const brand=nav.querySelector('.brand');
 const types=['home','explore','research','paths','toolkit','knowledge','collaboration','search'];
@@ -35,7 +36,7 @@ export function header(pages){
   const href=node.getAttribute('href');
   if(node.hash?location.hash.split('/').slice(0,2).join('/')===node.hash:!location.hash&&node.pathname===location.pathname)node.setAttribute('aria-current','page');
   else node.removeAttribute('aria-current');
-  const copy=node.cloneNode(true);copy.className='mobile-link';list.append(copy);
+
  }
  for(const k of ['home','knowledge','collaboration','student','company','privacy'])link(list,pages[k],'#bio/'+k);
  originals[1].textContent=tr('Explore resources');
@@ -46,6 +47,13 @@ export function header(pages){
  menu.onfocusout=e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false};
  menu.onclick=e=>{if(e.target.closest('a'))menu.open=false};
  nav.classList.add('unified');
+ const links=[...primary.children];
+ function layout(){
+  if(narrow.matches||locale!=='en')list.prepend(...links);
+  else primary.append(...links);
+ }
+ narrow.onchange=layout;
+ layout();
  nav.classList.toggle('compact',locale!=='en');
  brand.querySelector('img').src=logo;
 }
@@ -63,6 +71,14 @@ function opening(){
  if(!navigator.onLine||reduce.matches||location.hash||location.search)return;
  try{if(sessionStorage.getItem('bio-reveal'))return;sessionStorage.setItem('bio-reveal','1')}catch{return}
  const stage=el(document.body,'div','','opening');
+ const field=el(stage,'canvas');field.width=900;field.height=520;field.setAttribute('aria-hidden','true');
+ const ctx=field.getContext('2d');
+ const nodes=Array.from({length:85},(_,i)=>[450+390*Math.sin(i*37)*Math.cos(i*9),260+225*Math.sin(i*9)]);
+ for(const [x,y] of nodes){
+  ctx.fillStyle='#78fff5';ctx.beginPath();ctx.arc(x,y,1.35,0,7);ctx.fill();
+  ctx.strokeStyle='#36ece832';
+  for(const [u,v] of nodes)if(u<x&&Math.hypot(x-u,y-v)<105){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
+ }
  stage.lang='en';
  const orbit=el(stage,'div','','orbit');
  for(const file of ['assets/brand/master.webp',emblem]){
@@ -105,10 +121,10 @@ function helix(canvas){
    }
    for(const sign of [-1,1]){
     const z=sign*Math.sin(phase),x=sign===1?a:b;
-    for(let j=-5;j<=5;j++){
+    for(let j=-4;j<=4;j++){
      const length=(j===0?1.85:1)*(.92+.39*z)*Math.max(1,r/90);
-     ctx.beginPath();ctx.arc(x+j*r*.026,y+Math.sin(j*14+i)*2,length,0,Math.PI*2);
-     ctx.fillStyle=sign===1?'rgba(75,255,219,'+(.68+.3*z)+')':'rgba(96,200,255,'+(.67+.3*z)+')';ctx.fill();
+     const px=x+j*r*.026,py=y+Math.sin(j*14+i)*2;
+     ctx.fillStyle=sign===1?'rgba(75,255,219,'+(.68+.3*z)+')':'rgba(96,200,255,'+(.67+.3*z)+')';ctx.fillRect(px,py,length*1.6,length*1.6);
     }
     if(i%10===0){
      const glow=ctx.createRadialGradient(x,y,0,x,y,30);
@@ -120,7 +136,7 @@ function helix(canvas){
   ctx.restore();
  }
  function loop(now){
-  if(now-then>40){then=now;offset=Math.min(scrollY*.09,45);draw(now)}
+  if(now-then>48){then=now;offset=Math.min(scrollY*.09,45);draw(now)}
   frame=requestAnimationFrame(loop);
  }
  function sync(){
