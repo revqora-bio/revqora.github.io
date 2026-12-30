@@ -93,7 +93,7 @@ const observer=window.IntersectionObserver&&Element.prototype.animate&&new Inter
   running.set(node,effect);
   effect.onfinish=effect.oncancel=()=>running.delete(node);
  }
-},{rootMargin:'0px 0px -48px'});
+});
 export function reveal(container){
  if(!observer)return;
  for(const node of container.querySelectorAll(selector)){
