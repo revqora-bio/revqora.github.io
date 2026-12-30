@@ -42,3 +42,5 @@ dialog{overscroll-behavior:contain}
 :is(.legal-copy,.legal-links) a{text-decoration:underline;text-underline-offset:.2em}
 :is(.legal-copy,.legal-links) a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 #contact{scroll-margin-top:8rem}
+.legal-copy time{white-space:nowrap;unicode-bidi:isolate}
+.legal-links a{min-width:0;overflow-wrap:anywhere}

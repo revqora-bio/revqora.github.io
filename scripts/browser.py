@@ -2,6 +2,7 @@ from playwright.sync_api import sync_playwright
 from inventory import read
 import os,sys,shutil
 from pathlib import Path
+from legal import check_legal
 base=os.getenv('BASE','http://127.0.0.1:8241/')
 out=Path('evidence')
 out.mkdir(exist_ok=True)
@@ -27,6 +28,7 @@ with sync_playwright() as p:
    page.locator('#choices button[lang="'+code+'"]').click()
    ready='body[data-locale="'+code+'"]'
    page.wait_for_selector(ready)
+   if f.name in ('privacy-policy.html','terms.html'):check_legal(page,code,f.name)
    page.reload()
    page.wait_for_selector(ready)
    assert page.locator('html').get_attribute('dir')==('rtl' if code in ['ar','ur','he','fa'] else 'ltr')
@@ -42,10 +44,7 @@ with sync_playwright() as p:
     'links=>links.map(a=>a.getAttribute("href"))'
    )==['privacy-policy.html','terms.html','about.html#contact']
    if f.name in ('privacy-policy.html','terms.html'):
-    copy=page.locator('article.legal-copy[lang="en"][dir="ltr"]')
-    assert copy.is_visible() and 'English version controls' in copy.inner_text()
-    assert copy.locator('time[datetime="2026-12-31"]').all_text_contents()==['31 December 2026']*2
-    assert not page.locator('form, iframe').count()
+    check_legal(page,code,f.name)
    # Keep the unfinished parent site out of every localized BIO page.
    assert not page.evaluate("""() => {
      const parent = new URL('revqora/', document.baseURI).href;
