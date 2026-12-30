@@ -44,7 +44,7 @@ with sync_playwright() as p:
    if f.name in ('privacy-policy.html','terms.html'):
     copy=page.locator('article.legal-copy[lang="en"][dir="ltr"]')
     assert copy.is_visible() and 'English version controls' in copy.inner_text()
-    assert copy.locator('time').count()==2
+    assert copy.locator('time[datetime="2026-12-31"]').all_text_contents()==['31 December 2026']*2
     assert not page.locator('form, iframe').count()
    # Keep the unfinished parent site out of every localized BIO page.
    assert not page.evaluate("""() => {
