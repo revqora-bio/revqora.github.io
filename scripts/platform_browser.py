@@ -1,4 +1,4 @@
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import os,shutil,json
 from pathlib import Path
 base=os.getenv('BASE','http://127.0.0.1:8241/')
@@ -21,7 +21,9 @@ with sync_playwright() as engine:
  visit('home')
  for mode,animation in [('reduce','none'),('no-preference','bio-enter'),('reduce','none')]:
   page.emulate_media(reduced_motion=mode)
-  assert page.locator('#workspace > div').evaluate('node=>getComputedStyle(node).animationName')==animation
+  # matchMedia emits its change event on the next rendering update.
+  expect(page.locator('html')).to_have_attribute('data-motion','reduce' if mode=='reduce' else 'full')
+  expect(page.locator('#workspace > div')).to_have_css('animation-name',animation)
  menu=page.locator('.account-menu summary')
  menu.click()
  page.locator('.account-menu a').first.press('Escape')
