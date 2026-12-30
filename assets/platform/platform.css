@@ -120,7 +120,7 @@ html:not([lang=en]) .pitch h1{font-size:clamp(38px,4.9vw,78px);line-height:1.16;
 .strand{position:absolute;inset-block:0;inset-inline-end:calc(50% - 50vw);width:56vw;z-index:-1;overflow:hidden;mask-image:linear-gradient(0deg,transparent,black 13%,black 93%,transparent)}
 [dir=rtl] .strand{transform:scaleX(-1)}
 .strand canvas,.anatomy{position:absolute;inset:0;width:100%;height:100%}
-.anatomy{background:url(../brand/biomedical.webp) left center/auto 135% no-repeat;mask-image:linear-gradient(90deg,transparent,#000 23%,#000 61%,transparent 80%);left:16%;opacity:.88}
+.anatomy{width:auto;height:100%;aspect-ratio:.61;left:51%;right:auto;transform:translateX(-50%);background:url(../brand/biomedical.webp) 0 36%/auto 119% no-repeat;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 67%,transparent 87%);opacity:.88}
 .strand canvas{opacity:.58;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 90%)}
 .motion-control{position:absolute;bottom:14%;right:8%;border-radius:50%;width:42px;height:42px;padding:0;background:var(--bg);color:var(--text)}
 .feature-band{padding-bottom:48px}
@@ -157,7 +157,6 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
 .learning{max-width:850px}
 .platform progress{width:100%;accent-color:var(--accent)}
 .opening{position:fixed;z-index:90;inset:0;background:radial-gradient(circle at 50% 43%,#0c3b46,#061423 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:white;overflow:hidden;pointer-events:none;animation:exit-bio .44s 1.86s ease-in both}
-.opening:before{position:absolute;content:"";inset:-15%;background:radial-gradient(circle,#65ffff88 1px,transparent 2px) 0 0/83px 67px,linear-gradient(39deg,transparent 49.5%,#5adacc28 50%,transparent 50.5%) 0 0/83px 67px;animation:drift 2.4s both;mask-image:radial-gradient(ellipse,#000,transparent 72%)}
 .orbit{position:relative;width:min(34vh,60vw);aspect-ratio:1;margin-bottom:4vh}
 .orbit img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;animation:appear .75s both}
 .orbit img+img{animation:appear .63s .65s both}
@@ -207,24 +206,21 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
  .platform .refine[open]{padding:18px;border:1px solid var(--line);background:var(--surface);border-radius:16px;max-height:68dvh;overflow:auto}
 }
 @media(max-width:380px){nav.unified{gap:4px}.unified .brand{font-size:.74rem}.unified .brand img{width:28px;height:28px}}
-.anatomy{width:auto;height:100%;aspect-ratio:.61;left:51%;right:auto;transform:translateX(-50%);background-size:auto 119%;background-position:0 36%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 72%,transparent 96%)}
 .actions .cta:after{content:"→";margin-inline-start:12px}
 .gateway:after{content:"";border-block-start:2px solid;border-inline-end:2px solid;width:10px;height:10px;transform:rotate(45deg);top:32px}
 [dir=rtl] .gateway:after{transform:rotate(-45deg)}
 .motion-control:before{display:block;content:"";width:6px;height:13px;border-inline:3px solid;margin:auto}
 .motion-control.paused:before{width:0;height:0;border:7px solid transparent;border-left:12px solid currentColor;border-right:0}
 @media(max-width:800px){.actions{gap:8px}.actions :is(.cta,.pill){flex:1 1 135px;padding:12px 9px;line-height:1.35}.actions .cta:after{display:none}}
-.opening:before{display:none}
 .opening canvas{position:absolute;width:max(90vw,680px);opacity:.76;animation:drift 2.4s both}
 .opening .orbit{z-index:1}
 .unified .menu-list{inset-inline:auto 0;animation-name:appear}
-.anatomy{mask-image:linear-gradient(90deg,transparent,#000 19%,#000 67%,transparent 87%)}
 @media(max-width:800px){.actions .cta,.actions .pill{text-align:center}}
 
 @font-face{font-family:BioSymbols;src:local("DejaVu Sans");unicode-range:U+2197,U+2713}
 a,.source-stamp{font-family:BioSymbols,system-ui,sans-serif}
 .network-view{position:relative;overflow:hidden;border-radius:18px;margin:20px 0 32px}
-.network-view img{margin:0}
+.platform .network-view img{margin:0;max-height:none}
 .network-view:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 79% 31%,#fff 0.1%,#2dd4bf99 .5%,transparent 2.6%),radial-gradient(circle at 93% 24%,#fff 0.1%,#2dd4bf88 .5%,transparent 2.6%),radial-gradient(circle at 86% 56%,#fff 0.1%,#2dd4bf99 .5%,transparent 2.6%)}
 .countries{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}
 .countries button{border-radius:24px;font-weight:560;padding:9px 15px}

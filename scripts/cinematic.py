@@ -41,6 +41,7 @@ with sync_playwright() as p:
  page.locator('.primary-links a').nth(1).click()
  page.wait_for_selector('.panorama')
  page.locator('.panorama').evaluate('i=>i.decode()')
+ assert page.locator('.panorama').evaluate('i=>Math.abs(i.clientWidth/i.clientHeight-i.naturalWidth/i.naturalHeight)<0.02')
  page.wait_for_timeout(700)
  assert page.evaluate('samples.includes("bio-enter")')
  shot('research')
