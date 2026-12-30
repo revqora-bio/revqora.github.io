@@ -14,6 +14,7 @@ with sync_playwright() as engine:
  page.on('pageerror',lambda e:errors.append(str(e)))
  def visit(key):
   page.goto(base+'index.html#bio/'+key)
+  page.wait_for_function('route=>document.querySelector("#workspace").dataset.route===route',arg='#bio/'+key)
   page.wait_for_selector('#workspace h1')
  def fit():
   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),page.url

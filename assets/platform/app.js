@@ -1,8 +1,10 @@
-import {header,landing,reveal,picture} from './scene.js';
+import {begin,reveal,watchResults} from './motion.js';
+import {header,landing,picture} from './scene.js';
 import {archive,library,lessons,highlights} from './library.js';
 import {root,config,el,box,link,button,tr,language,session,published,locale,field,refresh} from './common.js';
 import {explorer,details,card} from './explorer.js';
 const main=document.getElementById('home');
+watchResults(root);watchResults(main);
 const status=el(document.body,'div','','bio-toast');status.id='bio-status';status.role='status';
 const pages={home:'Workspace',knowledge:'Biomedical Knowledge Center',collaboration:'Collaboration',explore:'Opportunities',research:'Research discovery',paths:'Career roadmaps',toolkit:'Application toolkit',search:'Search the site',student:'Student portal',company:'Company portal',admin:'Super Admin',privacy:'Privacy',reset:'Reset password'};
 const route=(node,key)=>link(node,pages[key],'#bio/'+key,'bio-link');
@@ -52,11 +54,11 @@ async function render(){
  const active=prefix==='bio';
  const dynamic=document.getElementById('bio-published');
  dynamic?.remove();
- main.hidden=active;root.hidden=!active;
- root.replaceChildren();
+ const transition=begin(main,root);
+ delete root.dataset.route;
  document.title=nativeTitle();
  document.querySelector('meta[name=description]').content=originalDesc();
- if(active){const wait=el(root,'div','','skeleton');wait.role='status';wait.setAttribute('aria-label',tr('Workspace'))}
+ if(active&&!root.children.length){const wait=el(root,'div','','skeleton');wait.role='status';wait.setAttribute('aria-label',tr('Workspace'))}
  try{
   if(locale!==document.body.dataset.locale||!navReady){
    const ready=await language(document.body.dataset.locale,window.bioDictionary);
@@ -66,7 +68,9 @@ async function render(){
   const notice=document.getElementById("static-privacy");
   if(config&&notice){notice.replaceChildren();route(notice,"privacy")}
   if(!active){
-   landing(main);archive();
+   await transition.exit;
+   if(v!==revision)return;
+   transition.commit(false,()=>{root.replaceChildren();landing(main);archive()});
    if(main.querySelector('.lead')){
     const items=config?await published():await (await fetch('assets/platform/catalog.json')).json();
     if(v!==revision)return;
@@ -116,13 +120,16 @@ async function render(){
    for(const line of (await (await fetch('assets/platform/privacy.txt')).text()).split('\n'))el(p,'p',line);
   }else hub(frame,data);
   if(v!==revision)return;
-  root.replaceChildren(frame);reveal(frame);
-  if(key==='search')root.querySelector('input[type=search]').focus();
-  else {h.focus({preventScroll:true});window.scrollTo(0,0)}
+  await transition.exit;
+  if(v!==revision)return;
+  transition.commit(true,()=>{root.replaceChildren(frame);reveal(frame)});
+  if(key==='search')frame.querySelector('input[type=search]').focus({preventScroll:true});
  }catch{
   if(v!==revision)return;
-  if(!active)return;
-  root.replaceChildren();el(root,'p',tr('An error occurred'));button(root,'Retry',refresh);
+  transition.commit(active,()=>{
+   root.replaceChildren();
+   if(active){el(root,'p',tr('An error occurred')).role='alert';button(root,'Retry',refresh)}
+  });
  }
 }
 window.addEventListener('hashchange',render);
@@ -132,5 +139,5 @@ else if(location.search.includes('portal='))location.hash=location.search.includ
 render();
 
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname==='revqora-bio.github.io'){
- navigator.serviceWorker.register('./worker.js',{scope:'./'}).catch(()=>console.warn('Offline cache unavailable'));
+ navigator.serviceWorker.register('./worker.js',{scope:'./',updateViaCache:'none'}).catch(()=>console.warn('Offline cache unavailable'));
 }

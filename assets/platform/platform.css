@@ -183,7 +183,7 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
  ::view-transition-new(root){animation:bio-enter .48s both}
 }
 @media(prefers-reduced-motion:reduce){.opening,.motion-control{display:none}}
-@media(max-width:1090px){.unified .primary-links{display:none}.menu-list .mobile-link{display:block}}
+@media(max-width:1220px){.unified .primary-links{display:none}.menu-list .mobile-link{display:block}}
 @media(max-width:800px){
  header{position:relative}
  .unified .brand{font-size:.89rem;gap:4px}
@@ -230,7 +230,7 @@ body.light .countries [aria-pressed=true]{color:white}
  .network-view:after{animation:network 1.4s alternate 3}
  .platform .refine[open] .bio-form{animation:appear .3s both}
 }
-@media(min-width:1091px) and (max-width:1250px){
+@media(min-width:1221px) and (max-width:1250px){
  header .wrap{padding-inline:22px}
  nav.unified{font-size:.78rem;gap:10px}
  .unified .primary-links{gap:12px}
@@ -266,3 +266,23 @@ body.light .countries [aria-pressed=true]{color:white}
 .preview-links a,.resource-index a{flex:1 1 220px;display:block;padding:18px;font-weight:640}
 .resource-index a:focus,.resource-index a:hover,.preview-links a:hover{border-color:var(--accent)}
 .categories button span{font-variant-numeric:tabular-nums;padding-inline-start:4px}
+
+/* Keep navigation continuous across public documents and hash destinations. */
+.workspace-entry{border-inline-start:1px solid var(--line);padding-inline-start:12px}
+.unified .menu-list .workspace-entry{border:1px solid var(--line);color:var(--accent)}
+@media(min-width:1221px) and (max-width:1380px){
+ header .wrap{padding-inline:22px}
+ nav.unified{font-size:.79rem;gap:10px}
+ .unified .primary-links{gap:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ header{view-transition-name:site-header}
+ ::view-transition-group(site-header){animation-duration:.35s}
+ .routing header:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--accent);transform-origin:left;animation:loading-bar .85s ease-out backwards}
+ @keyframes loading-bar{from{transform:scaleX(0)}to{transform:scaleX(.94)}}
+ .card,.gate-link,.countries button,.resource-index a,.menu-list a{transition:transform .24s,border-color .22s,background-color .22s}
+ .card:has(a):hover,.resource-index a:hover,.gate-link:hover{transform:translateY(-3px);border-color:var(--accent)}
+ .primary-links a[aria-current]:after{animation:loading-bar .38s ease-out}
+ .timeline section:has(details[open]):before{background:var(--accent);color:var(--bg);transition:background .3s}
+ .browse~.grid article:not([hidden]){animation:none}
+}
