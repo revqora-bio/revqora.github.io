@@ -116,8 +116,10 @@ async function render(){
     else await (await import('./publisher.js'))[key](frame);
    }
   }else if(key==='privacy'){
-   const p=box(frame,'Terms of use');p.lang='en';p.dir='ltr';
+   const p=box(frame,'Privacy');p.lang='en';p.dir='ltr';
    for(const line of (await (await fetch('assets/platform/privacy.txt')).text()).split('\n'))el(p,'p',line);
+   link(p,'Privacy Policy','privacy-policy.html','pill');
+   link(p,'Terms of Use','terms.html','pill');
   }else hub(frame,data);
   if(v!==revision)return;
   await transition.exit;

@@ -10,8 +10,11 @@ def inventory():
  keys=set(read('glossary')+read('interface'))
  for file in Path('.').glob('*.html'):
   doc=BeautifulSoup(file.read_text(),'html.parser')
-  keys.add(doc.title.text.split(' |')[0])
-  keys.add(doc.select_one('[name=description]')['content'])
+  # The canonical legal copy and its metadata are outside machine translation.
+  for block in doc.body.select('[translate="no"]'):block.decompose()
+  if doc.head.get('translate')!='no':
+   keys.add(doc.title.text.split(' |')[0])
+   keys.add(doc.select_one('[name=description]')['content'])
   for node in doc.body.find_all(string=True):
    if node.parent.name!='noscript' and not node.find_parent('noscript'):keys.add(node.strip())
   for el in doc.body.select('*'):
