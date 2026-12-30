@@ -1,5 +1,7 @@
 # REVQORA BIO
 
+**Local development only.** Hosted accounts remain disconnected. See the [custom-domain and Supabase activation checklist](docs/CUSTOM-DOMAIN.md) before planning any release.
+
 [Platform architecture, testing and release gates](docs/PLATFORM.md) · [Baseline](docs/BASELINE.md)
 
 [Public site](https://revqora-bio.github.io/revqorabio.github.io/) · [Repository](https://github.com/revqora-bio/revqorabio.github.io)

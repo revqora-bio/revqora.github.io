@@ -28,15 +28,25 @@ export async function checklist(parent,track,steps){
  const p=box(parent,'Checklist');
  const remote=account?.role==='Student'&&!account.suspended;
  const completed=new Set(remote?(await ok(db.from('progress').select('step').eq('track',track))).map(x=>x.step):[]);
- if(!remote){link(p,'Student portal','#bio/student');return}
+ const key='bio-roadmap:'+track;
+ if(!remote){
+  el(p,'p','Progress stays in this browser on this device. It does not sync to your account.','muted').lang='en';
+  try{for(const step of JSON.parse(localStorage.getItem(key)||'[]'))if(steps.includes(step))completed.add(step)}catch{toast('An error occurred')}
+ }
  const meter=el(p,'progress');meter.max=steps.length;meter.value=completed.size;meter.setAttribute('aria-label',tr('Progress'));
  for(const step of steps){
   const c=field(p,step,'checkbox',completed.has(step));
   c.onchange=async()=>{
    c.disabled=true;
    try{
+    if(!remote){
+     const next=new Set(completed);
+     c.checked?next.add(step):next.delete(step);
+     localStorage.setItem(key,JSON.stringify([...next]));
+    }else{
     const data={track,step,account:user.id};
     await ok(c.checked?db.from('progress').insert(data):db.from('progress').delete().match(data));
+    }
     c.checked?completed.add(step):completed.delete(step);meter.value=completed.size;
    }catch{c.checked=!c.checked;toast('An error occurred')}finally{c.disabled=false}
   };
@@ -56,20 +66,21 @@ export async function career(parent,key,data){
  link(parent,'Career roadmaps','#bio/paths');
  el(parent,'h2',tr(key));
  const [name,overview,subjects,skills,tools,project,research,career,url]=path;
- const grid=el(parent,'div','','grid');
+ const grid=el(parent,'div','','timeline');
  const info={'Overview':overview,'Foundations':subjects,'Skills':skills,'Tools':tools,'Project':project,
  'Portfolio':'Publish a short case study with your role, a diagram, evidence and limitations. Include a link to your work with '+tools+'.',
  'Internship preparation':'Compare three postings in '+name+'. Map each required skill to a project example and prepare a one-minute walkthrough.',
  'Research preparation':research,'Career progression':career};
- for(const [label,value] of Object.entries(info)){const t=el(box(grid,label),'p',value);t.lang='en';t.dir='ltr'}
+ for(const [label,value] of Object.entries(info)){const part=el(grid,'section');const d=el(part,'details');d.open=label==='Overview';el(d,'summary',tr(label));const t=el(d,'p',value);t.lang='en';t.dir='ltr'}
  link(box(grid,'Learning resources'),'Visit source ↗',url);
  await checklist(parent,key,Object.keys(info));
  const matches=data.filter(p=>p.specialty===key);
  if(matches.length)for(const item of matches)card(parent,item);
 }
-export function toolkit(parent){
+export function toolkit(parent,initial){
  const p=box(parent,'Application toolkit');
  const choose=field(p,'File',Object.keys(templates));
+ if(Object.hasOwn(templates,initial))choose.value=initial;
  const editor=field(p,'Edit','textarea');
  editor.rows=16;editor.dir='auto';editor.className='editor';
  const drafts={};

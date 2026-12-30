@@ -14,12 +14,15 @@ with sync_playwright() as p:
  data=read('hi')
  del data['About']
  data['Opportunities']='<img src=x onerror=alert(1)>'
+ data['Explore resources']='<img src=x onerror=alert(1)>'
  page.route('**/hi.json',lambda route:route.fulfill(json=data))
  page.goto('http://127.0.0.1:8241/')
  page.wait_for_selector('body[data-locale=hi]')
+ page.wait_for_selector('nav.unified')
+ page.locator('.account-menu summary').click()
  assert page.locator('nav a[href="about.html"]').inner_text()=='About'
  assert data['Some text is shown in English.'] in page.locator('#notice').inner_text()
- assert page.locator('nav a[href="opportunities.html"]').inner_text()==data['Opportunities']
+ assert page.locator('nav a[href="opportunities.html"]').inner_text()==data['Explore resources']
  assert not page.locator('img[src=x]').count()
  page.locator('#locale').click()
  page.locator('dialog button[lang=en]').first.click()
