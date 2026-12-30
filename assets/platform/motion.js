@@ -41,7 +41,7 @@ export function begin(main,root){
   target.dataset.route=location.hash||'index';
   if(!destination)history.replaceState({...history.state,bioEntry:next},'',location.href);
   if(changed||!entry){
-   document.body.style.setProperty('--travel',direction*24+'px');
+   document.body.style.setProperty('--travel',direction*10+'px');
    if(!active)animate(main,[{transform:'translateY(18px)'},{transform:'none'}],440);
    const focus=restore?.href&&[...target.querySelectorAll('a')].find(a=>a.href===restore.href);
    const anchor=!active&&location.hash&&document.getElementById(location.hash.slice(1));

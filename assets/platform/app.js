@@ -122,7 +122,7 @@ async function render(){
   if(v!==revision)return;
   await transition.exit;
   if(v!==revision)return;
-  transition.commit(true,()=>{root.replaceChildren(frame);reveal(frame)});
+  transition.commit(true,()=>{root.replaceChildren(frame);root.lang=locale;reveal(frame)});
   if(key==='search')frame.querySelector('input[type=search]').focus({preventScroll:true});
  }catch{
   if(v!==revision)return;
