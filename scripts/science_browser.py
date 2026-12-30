@@ -85,6 +85,17 @@ with sync_playwright() as pw:
     assert not page.locator('.opening,.reveal-wait').count()
     assert page.evaluate("document.documentElement.dataset.motion==='reduce' && !document.getAnimations().length")
     shot('mobile')
+    # Reduced motion must opt out of browser navigation snapshots too.
+    page.add_init_script("addEventListener('pagereveal', e=>window.snapshot=!!e.viewTransition)")
+    page.locator('#daily-brief a[href="daily-brief.html"]').click()
+    page.wait_for_selector('#browse-editions')
+    assert not page.evaluate('window.snapshot')
+    page.locator('.browse select').first.select_option(index=1)
+    assert 0 < page.locator('#daily-brief article:visible').count() < 19
+    page.locator('.browse button').click()
+    assert page.locator('#daily-brief article:visible').count()==19
+    page.goto(base)
+    page.wait_for_selector('.science-map')
     for width in (360,390,768,1024,1440,1920):
         page.set_viewport_size(dict(width=width,height=900))
         page.locator('.science-map').evaluate("e=>e.scrollIntoView({block:'center'})")
