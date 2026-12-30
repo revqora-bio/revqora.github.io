@@ -89,11 +89,13 @@ with sync_playwright() as pw:
     page.add_init_script("addEventListener('pagereveal', e=>window.snapshot=!!e.viewTransition)")
     page.locator('#daily-brief a[href="daily-brief.html"]').click()
     page.wait_for_selector('#browse-editions')
+    editions = page.locator('#daily-brief article').count()
+    assert editions >= 20
     assert not page.evaluate('window.snapshot')
     page.locator('.browse select').first.select_option(index=1)
-    assert 0 < page.locator('#daily-brief article:visible').count() < 19
+    assert 0 < page.locator('#daily-brief article:visible').count() < editions
     page.locator('.browse button').click()
-    assert page.locator('#daily-brief article:visible').count()==19
+    assert page.locator('#daily-brief article:visible').count() == editions
     page.goto(base)
     page.wait_for_selector('.science-map')
     for width in (360,390,768,1024,1440,1920):

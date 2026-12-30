@@ -28,7 +28,13 @@ while (walker.nextNode()) {
   if (!source || node.parentElement.closest('script,noscript,.brand,.opening') ||
       ['REVQORA BIO','revqorabio@gmail.com'].includes(source)) continue;
   const original = node.data;
+  const issueLink = source.match(/^Read Edition (#\d+) on Substack ↗$/);
   bindings.push(() => {
+    if (issueLink && lang !== 'en') {
+      const label = t('Edition')+' '+issueLink[1]+' · '+t('Read on Substack ↗');
+      node.data = original.replace(source, () => label);
+      return;
+    }
     const date = source.match(/^(Latest edition · )?Edition (#\d+) · (.+)$/);
     const value = date ? (date[1] ? t('Latest edition')+' · ' : '')+
       t('Edition')+' '+date[2]+' · '+articleDate(date[3])

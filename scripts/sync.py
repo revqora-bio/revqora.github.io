@@ -16,7 +16,7 @@ for idx,row in enumerate(sorted(rows,key=number,reverse=True)):
  date=datetime.strptime(row.split(' · ')[1].split('</span>')[0],'%d %B %Y')
  tag=('Latest edition · ' if not idx else '')+f'Edition #{number(row):03} · {date.day} {date:%B %Y}'
  ordered.append(re.sub(r'<span class="tag">.*?</span>','<span class="tag">'+tag+'</span>',row))
-for path,items in [(archive,ordered),(Path('index.html'),[r.replace('<h2>','<h3>').replace('</h2>','</h3>') for r in ordered[:2]])]:
+for path,items in [(archive,ordered),(Path('index.html'),[re.sub(r'<h2(?=[ >])','<h3',r).replace('</h2>','</h3>') for r in ordered[:2]])]:
  source=path.read_text()
  original='\n'.join(cards(source))
  assert original and source.count(original)==1

@@ -72,10 +72,12 @@ with sync_playwright() as p:
  cb.uncheck()
  page.goto(base+'daily-brief.html')
  page.wait_for_selector('#browse-editions')
+ editions = page.locator('#daily-brief article').count()
+ assert editions >= 20
  page.locator('.browse input').fill('deadline')
- assert 0<page.locator('article:visible').count()<19
+ assert 0<page.locator('article:visible').count() < editions
  page.locator('.browse button').click()
- assert page.locator('article:visible').count()==19
+ assert page.locator('article:visible').count() == editions
  page.locator('.browse select').last.select_option('old')
  assert page.locator('article').first.locator('span').text_content()=='Introduction'
  page.locator('.browse button').click()
