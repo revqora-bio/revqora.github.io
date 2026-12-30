@@ -91,9 +91,10 @@ export function toolkit(parent,initial){
  editor.oninput=()=>drafts[choose.value]=editor.value;
  for(const title of Object.keys(templates)){
   const a=link(catalog,title,'#bio/toolkit/'+encodeURIComponent(title),'card');
+  el(a,'small',tr(/checklist|interview/i.test(title)?'Preparation':/CV/.test(title)?'CV':'Writing'));
   a.onclick=e=>{
    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-   e.preventDefault();choose.value=title;show();editor.focus();
+   e.preventDefault();choose.value=title;show();editor.focus();editor.scrollIntoView({block:'nearest'});
   };
  }
  choose.onchange=show;show();

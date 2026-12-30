@@ -24,6 +24,11 @@ export function library(parent,collab,id){
   const a=el(body,'a','revqorabio@gmail.com','cta');a.href='mailto:revqorabio@gmail.com';return;
  }
  el(body,'p','Biomedical engineering and MedTech · Reading guides');
+ const topics=el(body,'div','','guide-links');
+ for(const [i,[title]] of lessons.entries()){
+  const a=link(topics,title,'#bio/knowledge/'+i,'pill');
+  if(String(i)===id)a.setAttribute('aria-current','page');
+ }
  for(const [i,[title,text,source,url]] of lessons.entries()){
   const d=el(body,'details','','lesson');d.open=String(i)===id;
   el(d,'summary',title);el(d,'p',text);link(d,source,url);
@@ -39,15 +44,31 @@ export function archive(){
  const filter=field(panel,'Category',[[0,tr('All')],[1,tr('Research discovery')],[2,tr('Opportunities')],[3,'Sunday']]);
  const order=field(panel,'Edition',[['new',tr('Newest first')],['old','#001 →']]);
  const count=el(panel,'output');
- function update(){
-  const pattern=[/./,/research|academic/i,/opportunit|deadline|eligibil/i,/sunday/i][filter.selectedIndex];
+ // Classify only by the published title and URL. Never infer article contents.
+ const topics=[['Research discovery',/research|academic/i],['Opportunities',/opportunit|deadline|eligibil/i],['Sunday',/sunday/i]];
+ const matches=new Map();
+ for(const item of editions){
+  item.querySelector('.edition-topics')?.remove();
+  const source=item.querySelector('h2').textContent+' '+decodeURI(item.querySelector('a').pathname).replaceAll('-',' ');
+  const names=topics.filter(([,re])=>re.test(source)).map(([name])=>name);
+  matches.set(item,names);
+  if(names.length){
+   const tags=el(item,'small',names.map(tr).join(' · '),'edition-topics');
+   item.querySelector('a').before(tags);
+  }
+ }
+ function update(event){
+  const topic=topics[filter.selectedIndex-1]?.[0];
   let n=0;
   const sorted=order.value==='old'?[...editions].reverse():editions;
   for(const item of sorted){
    const text=item.textContent+' '+decodeURI(item.querySelector('a').pathname).replaceAll('-',' ');
-   item.hidden=!pattern.test(text)||!text.toLowerCase().includes(q.value.toLowerCase().trim());
+   item.hidden=Boolean(topic&&!matches.get(item).includes(topic))||!text.toLowerCase().includes(q.value.toLowerCase().trim());
    if(!item.hidden)n++;
    grid.append(item);
+  }
+  if(event&&!window.bioMotion?.matches&&grid.animate){
+   grid.animate([{opacity:.65,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:260,easing:'ease-out'});
   }
   count.value=tr('Results')+' · '+n;
  }

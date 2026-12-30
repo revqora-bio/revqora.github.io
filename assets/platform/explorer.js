@@ -26,10 +26,19 @@ export function card(parent,p,heading='h3'){
  el(c,'p',[p.organization||p.institution,tr(p.specialty)].filter(Boolean).join(' · '));
  if(p.deadline)el(c,'strong',date(p.deadline)+' · '+(closed(p)?tr('Expired'):(days(p)<=7?tr('Closing soon')+' · ':'')+tr('Days remaining')+' '+days(p)),'deadline');
  if(p.verified_at)el(c,'small','✓ '+tr('Official source')+' · '+date(p.verified_at),'source-stamp');
+ if(p.kind==='Opportunities'&&(p.funding||p.eligibility)){
+  const info=el(c,'details','','listing-facts');
+  el(info,'summary',tr('Eligibility')+' · '+tr('Funding'));
+  if(p.eligibility)el(info,'p',p.eligibility);
+  if(p.funding)el(info,'p',p.funding);
+ }
+ const actions=el(c,'div','','bio-row');
+ if(p.source)link(actions,'Official source',p.source,'pill');
+ if(p.apply_url&&!p.internal&&!closed(p)&&(!p.opens||p.opens<=new Date().toISOString().slice(0,10)))link(actions,'Apply',p.apply_url,'cta');
  languageLabel(c,p);
  return c;
 }
-export function explorer(parent,data,research=false){
+export function explorer(parent,data,research=false,category){
  const items=data.filter(p=>research?['Research record'].includes(p.kind)||p.category==='Research'||p.specialty==='Biomedical Research':p.kind==='Opportunities');
  const categories=['Internship','Job','Research','Fellowship','Scholarship','Workshop','Conference','Hackathon','Training'];
  const controls=el(parent,'div','','bio-form');
@@ -43,6 +52,7 @@ export function explorer(parent,data,research=false){
   const values=[...new Set(items.flatMap(p=>key==='country'?p.country.split(', '):[p[key]]).filter(Boolean))].sort();
   filters[key]=field(advanced,label,[['',tr('All')],...new Set(key==='category'&&!research?[...categories,...values]:values)]);
  }
+ if(!research&&categories.includes(category))filters.category.value=category;
  const regions=[];
  if(research){
   const countries=el(parent,'div','','countries');
@@ -83,7 +93,7 @@ export function explorer(parent,data,research=false){
    return Object.entries(filters).every(([k,i])=>!i.value||(k==='country'?p.country.split(', ').includes(i.value):p[k]===i.value));
   }).sort((a,b)=>sort.value==='Closing soon'?days(a)-days(b):Date.parse(b.publish_at||b.verified_at)-Date.parse(a.publish_at||a.verified_at));
   total.textContent=tr('Results')+' · '+results.length;
-  for(const item of results)card(grid,item,'h2');
+  results.forEach((item,i)=>card(grid,item,'h2').style.setProperty('--order',Math.min(i,3)));
   if(!results.length){el(grid,'p',tr('No results'));button(grid,'Clear filters',()=>advanced.querySelector('button').click())}
  }
  controls.oninput=update;update();
