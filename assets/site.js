@@ -188,6 +188,8 @@ async function select(code,remember=false) {
     console.warn('Missing translations',lang,...missing);
   }
   document.body.dataset.locale=lang;
+  window.bioLanguages=languages; window.bioDictionary=dictionary;
+  window.dispatchEvent(new Event("bio:refresh"));
   trigger.disabled=false;
 }
 async function start() {

@@ -1,0 +1,26 @@
+const prefix='revqora-bio-public-',cacheName=prefix+'v2';
+const files=['index.html','about.html','career-resources.html','opportunities.html','daily-brief.html','logo.webp','banner.webp','manifest.webmanifest',
+ 'assets/entries.json','assets/socials.json','assets/site.css','assets/site.js','assets/i18n/languages.json',
+ ...['app.js','common.js','config.js','explorer.js','paths.js','platform.css','privacy.txt','catalog.json','locales/en.json','icon192.png','icon512.png'].map(f=>'assets/platform/'+f)];
+const urls=new Set(files.map(f=>new URL(f,self.registration.scope).href));
+self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files))));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const r=event.request;
+ const url=new URL(r.url);
+ if(r.method!=='GET'||url.origin!==location.origin||url.search||r.headers.has('authorization'))return;
+ const relative=url.href.slice(self.registration.scope.length);
+ if(!url.href.startsWith(self.registration.scope)||(!urls.has(url.href)&&relative!==''&&!/^assets\/(i18n|platform\/locales)\/[a-zA-Z-]+\.json$/.test(relative)))return;
+ const key=relative||'index.html';
+ event.respondWith((async()=>{
+  const cache=await caches.open(cacheName);
+  try{
+   const response=await fetch(r);
+   if(response.ok&&!response.redirected)await cache.put(key,response.clone());
+   return response;
+  }catch{return await cache.match(key)||Response.error()}
+ })());
+});
