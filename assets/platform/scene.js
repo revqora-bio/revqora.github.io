@@ -1,13 +1,14 @@
+import {network,preferences} from './science.js';
 import {reveal} from './motion.js';
 import {el,link,tr,locale} from './common.js';
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const reduce=window.bioMotion||matchMedia('(prefers-reduced-motion: reduce)');
 const nav=document.querySelector('nav');
 const narrow=matchMedia('(max-width:1220px)');
 const originals=[...nav.querySelectorAll('a:not(.brand)')];
 const brand=nav.querySelector('.brand');
 
 const hero=document.querySelector('.hero');
-const logo='assets/brand/nav.webp',emblem='assets/brand/master.webp',network='banner.webp';
+const logo='assets/brand/nav.webp',emblem='assets/brand/master.webp',networkBanner='banner.webp';
 document.addEventListener('click',e=>{
  const menu=nav.querySelector('details');
  if(menu&&!menu.contains(e.target))menu.open=false;
@@ -35,6 +36,7 @@ export function header(pages){
  for(const k of ['knowledge','collaboration','student','company','privacy'])link(list,pages[k],'#bio/'+k);
  originals[1].textContent=tr('Explore resources');
  list.append(originals[1],originals[2],originals[3],originals[5],theme);
+ preferences(list);
  const search=link(nav,'','#bio/search','search-icon');search.setAttribute('aria-label',tr('Search the site'));
  nav.append(trigger,menu);
  menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;summary.focus()}};
@@ -69,14 +71,14 @@ function helix(canvas){
  function draw(time){
   const t=time*.00038;
   ctx.clearRect(0,0,w,h);
-  const stars=dots.map(([x,y],i)=>[x*w+12*Math.sin(t+i),y*h+8*Math.cos(t+i)]);
+  const stars=dots.slice(0,w<640?48:92).map(([x,y],i)=>[x*w+12*Math.sin(t+i),y*h+8*Math.cos(t+i)]);
   stars.forEach(([x,y],i)=>{
-   ctx.fillStyle='rgba(102,245,239,.55)';ctx.fillRect(x,y,1.7,1.7);
+   ctx.fillStyle=i%5?'rgba(102,245,239,.55)':'#ad99ec';ctx.fillRect(x,y,1.7,1.7);
    for(let j=0;j<i;j++)if(Math.hypot(stars[j][0]-x,stars[j][1]-y)<w*.105)line(stars[j],[x,y],'rgba(98,236,247,.12)');
   });
   ctx.save();ctx.translate(w*.5,h*.48+offset);ctx.rotate(.63);
   const r=Math.min(w,h)*.237;
-  for(let i=-100;i<=100;i++){
+  for(let i=-100;i<=100;i+=w<640?2:1){
    const y=i*r*.039,phase=i*.046+t;
    const axis= Math.sin(i*.021)*r*.24;
    const a=axis+r*Math.cos(phase),b=2*axis-a;
@@ -103,7 +105,7 @@ function helix(canvas){
   ctx.restore();
  }
  function loop(now){
-  if(now-then>48){then=now;offset=Math.min(scrollY*.09,45);draw(now)}
+  if(now-then>(w<640?72:50)){then=now;offset=Math.min(scrollY*.045,26);draw(now)}
   frame=requestAnimationFrame(loop);
  }
  function sync(){
@@ -120,9 +122,9 @@ function helix(canvas){
   canvas.width=w*scale;canvas.height=h*scale;ctx.scale(scale,scale);draw(0);
  }).observe(canvas);
  if(window.IntersectionObserver)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(canvas);
- reduce.onchange=sync;document.addEventListener('visibilitychange',sync);
+ reduce.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
 }
-export function picture(parent,file=network){
+export function picture(parent,file=networkBanner){
  const networkView=el(parent,'div','','network-view');
  const img=el(networkView,'img','','panorama');img.src=file;img.srcset='assets/brand/network-small.webp 960w, banner.webp 2048w';img.alt='REVQORA BIO · Global Biomedical Engineering & MedTech Network';img.width=2048;img.height=682;img.sizes='(max-width: 1330px) 90vw, 1190px';img.loading='eager';return img;
 }
@@ -144,6 +146,7 @@ export function landing(main){
   const anatomy=el(art,'div','','anatomy');anatomy.setAttribute('aria-hidden','true');
   const canvas=el(art,'canvas');canvas.setAttribute('aria-hidden','true');
   helix(canvas);
+  network(main);
   el(lead,'div','','pitch');
   const old=hero.querySelector('h1');const title=el(hero,'h2');title.append(...old.childNodes);old.replaceWith(title);
   hero.querySelector('img').loading='lazy';
@@ -151,12 +154,14 @@ export function landing(main){
  const pitch=lead.querySelector('.pitch');pitch.replaceChildren();
  el(pitch,'div','REVQORA BIO  /  MEDTECH','signal').lang='en';
  const h=el(pitch,'h1');
- if(locale==='en'){h.append('Global ');el(h,'span','Biomedical');h.append(' Intelligence')}
+ if(locale==='en'){
+  for(const word of ['Global','Biomedical','Intelligence'])el(h,'span',word+' ','headline-word');
+ }
  else h.textContent=tr('Global biomedical intelligence');
- const p=el(pitch,'p',locale==='en'?'Find biomedical opportunities, explore research and build the skills for your next step in MedTech.':tr('Browse established career, research and learning resources.'));
+ const p=el(pitch,'p',locale==='en'?'Discover verified biomedical opportunities, explore global research and advance your MedTech career.':tr('Browse established career, research and learning resources.'));
  const buttons=el(pitch,'div','','actions');
  link(buttons,tr('Explore opportunities ↗').replace('↗','').trim(),'#bio/explore','cta');
- link(buttons,'Research discovery','#bio/research','pill');
- link(pitch,'Career paths','#bio/paths','pathway');
+ link(buttons,locale==='en'?'Discover Research':'Research discovery','#bio/research','pill');
+ link(pitch,locale==='en'?'Explore Career Paths':'Career paths','#bio/paths','pathway');
  // app.js observes the homepage after highlights settle the section positions.
 }

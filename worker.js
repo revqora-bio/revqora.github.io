@@ -1,7 +1,7 @@
-const prefix='revqora-bio-public-',cacheName=prefix+'v6';
+const prefix='revqora-bio-public-',cacheName=prefix+'v7';
 const files=['index.html','about.html','career-resources.html','opportunities.html','daily-brief.html','logo.webp','banner.webp','assets/brand/nav.webp','assets/brand/biomedical-small.webp','assets/brand/master.webp','assets/brand/mark.webp','assets/brand/biomedical.webp','assets/brand/network-small.webp','manifest.webmanifest',
  'assets/entries.json','assets/socials.json','assets/site.css','assets/site.js','assets/i18n/languages.json',
- ...['app.js','opening.js','scene.js','motion.js','auth.js','access.js','library.js','common.js','config.js','explorer.js','paths.js','platform.css','privacy.txt','catalog.json','locales/en.json','icon192.png','icon512.png'].map(f=>'assets/platform/'+f)];
+ ...['app.js','preferences.js','science.js','opening.js','scene.js','motion.js','auth.js','access.js','library.js','common.js','config.js','explorer.js','paths.js','platform.css','privacy.txt','catalog.json','locales/en.json','icon192.png','icon512.png'].map(f=>'assets/platform/'+f)];
 const urls=new Set(files.map(f=>new URL(f,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files.map(file=>new Request(new URL(file,self.registration.scope),{cache:"reload"}))))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

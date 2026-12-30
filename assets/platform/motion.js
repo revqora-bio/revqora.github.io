@@ -1,5 +1,5 @@
 // One coordinator for document entrances, hash changes and newly inserted results.
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced=window.bioMotion||matchMedia('(prefers-reduced-motion: reduce)');
 const ease='cubic-bezier(.2,.72,.25,1)';
 const positions=new Map();
 let entry,departing,epoch=0;
@@ -60,58 +60,76 @@ export function begin(main,root){
 // Only arm content below the fold. The page entrance already covers visible
 // content, including a restored scroll position on Back/Forward.
 const seen=new WeakSet();
+const pending=new Set();
 const waiting=new Set();
 const running=new Map();
 const selector=[
- '.mission','#community','.section>h2','.card','.crosslinks','.timeline>section',
+ '.mission','.science-map','.outreach','.section>h2','#community>p','.socials','.learning>p','.resource-index>a','.card','.crosslinks','.timeline>section',
  '.launch-panel','.lesson','.mission-mark','.network-view','.policy details',
  '.platform .login','.platform .facts','#results article'
 ].join(',');
 function release(node){
  observer.unobserve(node);
+ pending.delete(node);
  waiting.delete(node);
  node.classList.remove('reveal-wait');
 }
 const observer=window.IntersectionObserver&&Element.prototype.animate&&new IntersectionObserver(entries=>{
  let stagger=0;
  for(const {target:node,isIntersecting,boundingClientRect:rect} of entries){
+  if(!pending.has(node))continue;
   if(!node.isConnected||reduced.matches){release(node);continue}
+  if(!rect.height)continue;
   if(!isIntersecting){
-   if(rect.top>=innerHeight&&rect.height&&!waiting.has(node)){
+   if(rect.top>=innerHeight-40&&!waiting.has(node)){
     waiting.add(node);
     node.classList.add('reveal-wait');
    }
    continue;
   }
   const armed=waiting.has(node);
+  seen.add(node);
+  node.classList.add("in-view");
   release(node);
   if(!armed||node.matches(':focus-within')||rect.bottom<=0)continue;
   const effect=animate(node,[
    {opacity:.24,translate:'0 18px'},
    {opacity:1,translate:'0 0'}
-  ],580,Math.min(stagger++,3)*55);
+  ],650,Math.min(stagger++,3)*70);
   running.set(node,effect);
   effect.onfinish=effect.oncancel=()=>running.delete(node);
  }
-});
+},{rootMargin:'0px 0px -36px'});
+function eligible(node){
+ return !node.querySelector('input,textarea,select');
+}
 export function reveal(container){
  if(!observer)return;
  for(const node of container.querySelectorAll(selector)){
   // Never stack the fade of a card with that of a containing panel.
-  if(seen.has(node)||node.parentElement.closest(selector)||node.querySelector("input,textarea,select"))continue;
-  seen.add(node);
-  if(!reduced.matches)observer.observe(node);
+  if(seen.has(node)||pending.has(node)||!eligible(node))continue;
+  const ancestor=node.parentElement.closest(selector);
+  if(ancestor&&eligible(ancestor))continue;
+  if(reduced.matches)continue;
+  pending.add(node);
+  // Arm synchronously so rapid scrolling cannot outrun the first IO callback.
+  if(node.getBoundingClientRect().top>=innerHeight){
+   waiting.add(node);
+   node.classList.add('reveal-wait');
+  }
+  observer.observe(node);
  }
 }
 reduced.addEventListener('change',()=>{
- if(!reduced.matches)return;
- for(const node of waiting)release(node);
+ if(!reduced.matches){reveal(document);return}
+ for(const node of pending)release(node);
  for(const effect of running.values())effect.cancel();
+ departing?.cancel();
 });
 document.addEventListener('focusin',event=>{
  if(!event.target.matches(":focus-visible"))return;
  const node=event.target.closest(selector);
- if(waiting.has(node))release(node);
+ if(pending.has(node)){seen.add(node);release(node)}
  running.get(node)?.cancel();
 });
 document.addEventListener('toggle',event=>{
@@ -123,7 +141,7 @@ document.addEventListener('toggle',event=>{
 export function watchResults(container){
  const updates=new MutationObserver(records=>{
   // A route commit or filter can discard still-unseen cards.
-  for(const node of waiting)if(!node.isConnected)release(node);
+  for(const node of pending)if(!node.isConnected)release(node);
   const grids=new Set();
   for(const {target,addedNodes} of records){
    if(addedNodes.length&&target.matches?.('.grid,#results'))grids.add(target);

@@ -100,7 +100,7 @@ async function render(){
   if(locale!=='en'&&['paths','toolkit','privacy'].includes(key))el(frame,'small',tr('Original language')+' · English','muted');
   if(key==='explore'||key==='research'){
    if(key==='research')picture(frame);
-   explorer(frame,data,key==='research');
+   explorer(frame,data,key==='research',id);
    if(key==='explore')link(frame,'Explore resources','opportunities.html','pill');
   }
   else if(key==='knowledge'||key==='collaboration')library(frame,key==='collaboration',id);
@@ -123,6 +123,10 @@ async function render(){
   await transition.exit;
   if(v!==revision)return;
   transition.commit(true,()=>{root.replaceChildren(frame);root.lang=locale;reveal(frame)});
+  if(key==='knowledge'&&id){
+   const summary=frame.querySelector('.lesson[open] summary');
+   summary?.focus({preventScroll:true});summary?.scrollIntoView({block:'center',behavior:'instant'});
+  }
   if(key==='search')frame.querySelector('input[type=search]').focus({preventScroll:true});
  }catch{
   if(v!==revision)return;

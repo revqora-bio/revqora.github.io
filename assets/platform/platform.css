@@ -52,8 +52,7 @@
  .platform .card{padding:16px}.platform .card .card{padding:9px}
  .platform .bio-form{grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
+@media screen{
  @keyframes item-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
  @keyframes bio-load{to{background-position:-220% 0}}
  .skeleton{animation:bio-load 1.6s infinite linear}
@@ -169,9 +168,9 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
 @keyframes drift{from{transform:translate(-20px,20px) scale(.84);opacity:.1}to{transform:scale(1.12)}}
 @keyframes rotation{from{transform:rotate(-250deg);opacity:0}to{transform:rotate(140deg)}}
 @keyframes exit-bio{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
-@media(prefers-reduced-motion:no-preference){
+@media screen{
  @keyframes bio-enter{from{opacity:0;transform:translateX(var(--travel,10px))}to{opacity:1;transform:none}}
- .platform>div{animation:bio-enter .46s cubic-bezier(.18,.74,.26,1)}
+ .platform>div{animation:bio-enter .4s cubic-bezier(.18,.74,.26,1)}
  @keyframes pitch-in{from{transform:translateY(18px)}}
  .pitch>*{animation:pitch-in .68s cubic-bezier(.18,.74,.26,1) both}
  .pitch h1{animation-delay:.11s}.pitch p{animation-delay:.2s}.pitch .actions{animation-delay:.3s}
@@ -179,10 +178,10 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
  .unified .primary-links a:after,.gateway,.mission img,.panorama{transition:transform .4s,background-color .3s}
  .mission img:hover,.panorama:hover{transform:scale(1.02)}
  .bio-item{animation-duration:.35s}
- ::view-transition-old(root){animation:exit-bio .36s both}
- ::view-transition-new(root){animation:bio-enter .48s both}
+ ::view-transition-old(root){animation:exit-bio .3s both}
+ ::view-transition-new(root){animation:bio-enter .4s both}
 }
-@media(prefers-reduced-motion:reduce){.opening,.motion-control{display:none}}
+html[data-motion=reduce] :is(.opening,.motion-control,.reading-progress){display:none}
 @media(max-width:1220px){.unified .primary-links{display:none}.menu-list .mobile-link{display:block}}
 @media(max-width:800px){
  header{position:relative}
@@ -225,7 +224,7 @@ a,.source-stamp{font-family:BioSymbols,system-ui,sans-serif}
 .countries button{border-radius:24px;font-weight:560;padding:9px 15px}
 .countries [aria-pressed=true]{background:var(--accent);color:var(--bg)}
 body.light .countries [aria-pressed=true]{color:white}
-@media(prefers-reduced-motion:no-preference){
+@media screen{
  @keyframes network{from{opacity:.25}to{opacity:1}}
  .network-view:after{animation:network 1.4s alternate 3}
  .platform .refine[open] .bio-form{animation:appear .3s both}
@@ -275,7 +274,7 @@ body.light .countries [aria-pressed=true]{color:white}
  nav.unified{font-size:.79rem;gap:10px}
  .unified .primary-links{gap:12px}
 }
-@media(prefers-reduced-motion:no-preference){
+@media screen{
  header{view-transition-name:site-header}
  ::view-transition-group(site-header){animation-duration:.35s}
  .routing header:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--accent);transform-origin:left;animation:loading-bar .85s ease-out backwards}
@@ -289,3 +288,100 @@ body.light .countries [aria-pressed=true]{color:white}
 /* The static hero moves into the mission section during enhancement.
    Keep it out of the opening paint until it has its final position. */
 .opening ~ #home .hero img{visibility:hidden}
+
+/* Scientific Intelligence Scroll */
+.motion-choice{display:grid;gap:.4rem;padding:12px;border-top:1px solid var(--line);font-size:.88rem}
+.motion-choice select{width:100%;min-height:44px;background:var(--bg);color:var(--text)}
+.reading-progress{position:fixed;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#29aca3,#2dd4bf,#90fdee);transform:scaleX(0);transform-origin:left;z-index:72;pointer-events:none}
+[dir=rtl] .reading-progress{transform-origin:right}
+body:not(.light):before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 12% 75%,#0d575d66,transparent 55%),radial-gradient(ellipse at 90% 20%,#55437f40,transparent 50%);opacity:var(--depth,0)}
+.strand{background:radial-gradient(ellipse at 70% 50%,#7964c620,transparent 60%)}
+.pitch h1:has(.headline-word){font-size:clamp(40px,5.22vw,76px);line-height:1.04;text-transform:uppercase}
+.pitch h1 .headline-word{color:var(--text);animation:word-in .62s cubic-bezier(.19,.72,.26,1) both}
+.pitch h1 .headline-word:nth-child(2){animation-delay:.12s;color:var(--accent)}
+.pitch h1 .headline-word:last-child{animation-delay:.24s}
+.pitch .actions,.pitch .pathway{animation-delay:.42s}
+@keyframes word-in{from{opacity:0;transform:translateY(16px)}}
+body:has(.opening) .pitch :is(.headline-word,.actions,.pathway){animation-play-state:paused}
+.opening canvas{background:radial-gradient(ellipse,#6d57ae1c,transparent 64%);animation:drift 2.35s ease-out both}
+.opening .orbit img{object-fit:contain;animation-delay:.18s}
+.opening .orbit:before{animation-delay:.25s}
+.opening .orbit:after{animation-delay:.38s}
+.science-map,.outreach{position:relative;margin-block:clamp(52px,8vw,115px);text-align:center}
+.science-map .signal,.outreach .bio-row{justify-content:center}
+.science-map h2,.outreach h2{font-size:clamp(29px,3.2vw,50px);line-height:1.13;letter-spacing:-.035em;margin:.55em auto;max-width:26ch}
+.constellation{position:relative;isolation:isolate;min-height:500px;background:radial-gradient(ellipse at center,#2dd4bf14,transparent 62%)}
+.constellation svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:none;stroke:var(--accent);pointer-events:none}
+.constellation circle{opacity:.16;stroke-dasharray:2 5}
+.constellation path{opacity:.55;stroke-dasharray:1}
+.constellation ul{list-style:none;padding:0;margin:0}
+.constellation li{position:absolute;translate:-50% -50%;width:clamp(170px,20%,240px)}
+.constellation a{display:block;position:relative;text-decoration:none;padding:14px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;font-weight:650}
+.constellation a:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:9px;background:var(--accent)}
+.constellation small{display:block;color:var(--muted);font-weight:450;line-height:1.4;margin-top:5px;font-size:.84rem}
+.constellation a:is(:focus-visible,:hover),.constellation li:focus-within a{border-color:var(--accent);box-shadow:0 0 22px #2dd4bf1a}
+.constellation a:is(:focus-visible,:hover) small{color:var(--text)}
+.nucleus{position:relative;width:112px;aspect-ratio:1;margin:auto}
+.nucleus img{display:block;width:100%;height:100%;object-fit:contain}
+.nucleus:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid #2dd4bf66;border-block-start-color:var(--accent);box-shadow:0 0 28px #2dd4bf20}
+.constellation .nucleus{position:absolute;top:50%;left:50%;translate:-50% -50%}
+.in-view .nucleus:after{animation:orbit-light 9s linear 2}
+@keyframes orbit-light{to{transform:rotate(360deg)}}
+.in-view .constellation path{animation:trace .8s ease-out calc(.06s * var(--i)) backwards}
+@keyframes trace{from{stroke-dashoffset:1}}
+.in-view .constellation li{animation:connect .58s ease-out calc(.075s * var(--i)) backwards}
+@keyframes connect{from{opacity:.4;transform:scale(.96) translateY(7px)}}
+.outreach{border-top:1px solid var(--line);padding:72px 18px 32px;background:radial-gradient(ellipse at 50% 5%,#2dd4bf16,transparent 65%)}
+.outreach h2{margin-top:36px;text-transform:uppercase}
+.outreach p{max-width:56ch;margin:0 auto 24px;color:var(--muted);font-size:1.1rem}
+.card:not(.gateway):is(:hover,:focus-within){border-color:var(--accent);box-shadow:0 6px 22px #2dd4bf0c}
+.bio-item .bio-row{margin-top:16px}
+.listing-facts{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.listing-facts summary{cursor:pointer;color:var(--accent)}
+#daily-brief .card{border-radius:12px;border-block-start:2px solid var(--accent)}
+#daily-brief .card :is(h2,h3){line-height:1.25;letter-spacing:-.025em;text-wrap:balance}
+#daily-brief .card .tag{font-size:.8rem;letter-spacing:.025em}
+#daily-brief .card p{line-height:1.65}
+.timeline section.in-view:after{content:"";position:absolute;inset-inline-start:-35px;inset-block:0;background:var(--accent);width:2px;transform-origin:top;animation:extend .72s ease-out}
+@keyframes extend{from{transform:scaleY(0)}}
+.network-view{background:radial-gradient(circle,#2dd4bf22 1px,transparent 1px) 0 0/18px 18px}
+.launch-panel h2,.launch-panel .launch-status{text-transform:uppercase}
+.launch-panel .signal:before{content:"";width:15px;height:13px;border:2px solid currentColor;border-radius:4px;box-shadow:0 -6px 0 -3px var(--surface),0 -8px 0 -3px currentColor}
+body:not(.light) .launch-panel{background:linear-gradient(120deg,#12394bd9,#0b1f34bb);border-color:#2dd4bf66}
+.launch-panel{animation:word-in .44s ease-out}
+@media(max-width:900px){
+ .constellation{min-height:0;padding-top:18px}
+ .constellation svg{display:none}
+ .constellation .nucleus{position:relative;left:auto;top:auto;translate:none;width:84px;margin-bottom:35px}
+ .constellation ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;position:relative}
+ .constellation ul:before{content:"";position:absolute;inset:-25px 50% 0 auto;width:1px;background:var(--accent);opacity:.55;transform-origin:top;animation:extend .8s ease-out}
+ .constellation li{position:relative;inset:auto!important;translate:none;width:auto}
+ .constellation li:last-child{grid-column:1/-1}
+ .constellation a{padding:12px 8px;height:100%}
+ .pitch h1:has(.headline-word){font-size:clamp(32px,10.4vw,67px)}
+}
+@media(min-width:801px) and (max-width:900px){.pitch h1:has(.headline-word){font-size:4.9vw}}
+html[data-motion=reduce],html[data-motion=reduce] *{scroll-behavior:auto!important}
+html[data-motion=reduce] *,html[data-motion=reduce] *:before,html[data-motion=reduce] *:after,
+html[data-motion=reduce]::view-transition-group(*),html[data-motion=reduce]::view-transition-old(*),html[data-motion=reduce]::view-transition-new(*){animation:none!important;transition:none!important}
+html[data-motion=reduce] body:before{opacity:.25}
+html[data-motion=reduce] :is(.card,.mission img,.panorama,.pill,.gate-link,button):hover{transform:none}
+@media(prefers-reduced-motion:reduce){
+ html:not([data-motion=full]) *,html:not([data-motion=full]) *:before,html:not([data-motion=full]) *:after{animation:none!important;transition:none!important}
+}
+.opening canvas.connections{animation:drift 2.35s ease-out both,wire-in .65s .08s backwards;background:none}
+@keyframes wire-in{from{opacity:0;clip-path:circle(0)}to{opacity:.76;clip-path:circle(72%)}}
+.pitch .pathway{display:inline-block;margin-block-start:12px}
+.guide-links{display:flex;flex-wrap:wrap;gap:8px;margin-block:20px}
+.guide-links .pill{margin:0}
+.guide-links [aria-current],.guide-links .pill:hover{border-color:var(--accent)}
+.learning summary,.listing-facts summary{padding-block:8px}
+.resource-index small{display:block;margin-top:6px;color:var(--muted);font-weight:450}
+.platform textarea:focus{animation:word-in .26s ease-out}
+.platform .grid .bio-item{animation-delay:calc(65ms * var(--order,0));animation-fill-mode:backwards}
+@media(min-width:901px){
+ .constellation a small{transition:color .2s,translate .2s}
+ .constellation a:is(:focus-visible,:hover) small{translate:0 -2px}
+}
+.edition-topics{display:block;color:var(--muted);letter-spacing:.04em;margin-block:8px 16px}
+@media(min-width:901px){#daily-brief:has(.browse) article:first-child:not([hidden]){grid-column:span 2}}
