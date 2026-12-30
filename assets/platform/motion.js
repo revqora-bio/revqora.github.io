@@ -57,24 +57,63 @@ export function begin(main,root){
  }};
 }
 
+// Only arm content below the fold. The page entrance already covers visible
+// content, including a restored scroll position on Back/Forward.
 const seen=new WeakSet();
-const observer=window.IntersectionObserver&&new IntersectionObserver(entries=>{
- for(const {target:node,isIntersecting} of entries){
-  if(!isIntersecting)continue;
-  observer.unobserve(node);
-  const index=[...node.parentElement?.children||[]].indexOf(node);
-  const shift=node.matches('img,.timeline section')?14:22;
-  animate(node,[{transform:'translateY('+shift+'px)'},{transform:'none'}],480,Math.max(0,index%4)*60);
+const waiting=new Set();
+const running=new Map();
+const selector=[
+ '.mission','#community','.section>h2','.card','.crosslinks','.timeline>section',
+ '.launch-panel','.lesson','.mission-mark','.network-view','.policy details',
+ '.platform .login','.platform .facts','#results article'
+].join(',');
+function release(node){
+ observer.unobserve(node);
+ waiting.delete(node);
+ node.classList.remove('reveal-wait');
+}
+const observer=window.IntersectionObserver&&Element.prototype.animate&&new IntersectionObserver(entries=>{
+ let stagger=0;
+ for(const {target:node,isIntersecting,boundingClientRect:rect} of entries){
+  if(!node.isConnected||reduced.matches){release(node);continue}
+  if(!isIntersecting){
+   if(rect.top>=innerHeight&&rect.height&&!waiting.has(node)){
+    waiting.add(node);
+    node.classList.add('reveal-wait');
+   }
+   continue;
+  }
+  const armed=waiting.has(node);
+  release(node);
+  if(!armed||node.matches(':focus-within')||rect.bottom<=0)continue;
+  const effect=animate(node,[
+   {opacity:.24,translate:'0 18px'},
+   {opacity:1,translate:'0 0'}
+  ],580,Math.min(stagger++,3)*55);
+  running.set(node,effect);
+  effect.onfinish=effect.oncancel=()=>running.delete(node);
  }
-},{threshold:0,rootMargin:'0px 0px -3%'});
-const selector='.section,.grid>.card,.timeline>section,.launch-panel,.preview-links>a,.lesson,.resource-index>a,.mission-mark,.network-view,.policy details,.platform .login,.platform form,.platform .facts,.platform .card:not(.bio-item),#results article,.feature-band';
+},{rootMargin:'0px 0px -48px'});
 export function reveal(container){
  if(!observer)return;
  for(const node of container.querySelectorAll(selector)){
-  if(seen.has(node))continue;
-  seen.add(node);observer.observe(node);
+  // Never stack the fade of a card with that of a containing panel.
+  if(seen.has(node)||node.parentElement.closest(selector)||node.querySelector("input,textarea,select"))continue;
+  seen.add(node);
+  if(!reduced.matches)observer.observe(node);
  }
 }
+reduced.addEventListener('change',()=>{
+ if(!reduced.matches)return;
+ for(const node of waiting)release(node);
+ for(const effect of running.values())effect.cancel();
+});
+document.addEventListener('focusin',event=>{
+ if(!event.target.matches(":focus-visible"))return;
+ const node=event.target.closest(selector);
+ if(waiting.has(node))release(node);
+ running.get(node)?.cancel();
+});
 document.addEventListener('toggle',event=>{
  const panel=event.target;
  if(panel.matches('details[open]:not(.account-menu)')){
@@ -83,9 +122,13 @@ document.addEventListener('toggle',event=>{
 },true);
 export function watchResults(container){
  const updates=new MutationObserver(records=>{
+  // A route commit or filter can discard still-unseen cards.
+  for(const node of waiting)if(!node.isConnected)release(node);
+  const grids=new Set();
   for(const {target,addedNodes} of records){
-   if(addedNodes.length&&target.matches?.('.grid,#results'))reveal(target);
+   if(addedNodes.length&&target.matches?.('.grid,#results'))grids.add(target);
   }
+  for(const grid of grids)reveal(grid);
  });
  updates.observe(container,{childList:true,subtree:true});
 }
