@@ -1,0 +1,72 @@
+import {el,link,box,field,tr,button,locale} from './common.js';
+import {picture} from './scene.js';
+const nibib='https://www.nibib.nih.gov/science-education/science-topics/';
+export const lessons=[
+ ['Biosensors','A sensor converts a physical or chemical change into a measurable signal. A continuous glucose monitor samples interstitial fluid. Its readings can lag blood glucose when levels change rapidly. Compare response time, drift and calibration before comparing accuracy.','NIBIB',nibib+'biosensors'],
+ ['Medical imaging','CT measures X-ray attenuation from multiple angles. MRI uses magnetic fields and radiofrequency pulses to measure signals from tissue. When comparing images, separate spatial resolution from contrast and acquisition time.','NIBIB',nibib+'magnetic-resonance-imaging-mri'],
+ ['Biomedical instrumentation','An ECG measures voltage differences between electrodes. Movement can distort the baseline. A filter can also alter the waveform. Compare a public recording before and after filtering and document which features changed.','PhysioNet','https://physionet.org/content/mitdb/1.0.0/'],
+ ['Medical devices','Start with the intended user, setting and use. For a portable monitor, consider what happens when a low battery warning goes unnoticed. Trace that risk to a design requirement and a test with a measurable outcome.','FDA','https://www.fda.gov/medical-devices/device-advice-comprehensive-regulatory-assistance/human-factors-and-medical-devices'],
+ ['Clinical engineering','Maintenance priorities depend on the consequences of failure, equipment condition and service guidance. A useful equipment register links each asset to its location, service history and next inspection.','WHO','https://www.who.int/health-topics/medical-devices'],
+ ['Healthcare AI','If scans from the same patient appear in training and evaluation sets, the model can appear more accurate than it is. Split by patient and evaluate performance at other sites. Examine false negatives by subgroup.','FDA','https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices'],
+ ['Research methods','State a question, population, comparison and outcome before searching. Record search terms and dates. Compare study designs, missing observations and confidence intervals before interpreting a reported effect.','Cochrane','https://training.cochrane.org/handbook/current'],
+ ['Biomedical career preparation','Choose one job description and map each skill to evidence. For a prototype, show the user need, one design trade-off, test results and a limitation. Remove confidential information before sharing a portfolio.','NIH','https://www.training.nih.gov/']
+];
+export function library(parent,collab,id){
+ const body=el(parent,'div','','learning');body.lang='en';body.dir='ltr';
+ if(collab){
+  el(body,'p','Born in India. Built with a Global Vision.');
+  for(const [name,desc] of [
+   ['Universities and research groups','Share a lab opening, funded programme or call for student projects. Include the official institution page, eligibility and application deadline.'],
+   ['Hospitals, companies and startups','Suggest a clinical engineering placement or MedTech design challenge. Specify the location, supervision, funding and application process.'],
+   ['Event organizers','Send the official conference or workshop page with dates, accessibility information, fees and registration terms.']
+  ])el(box(body,name),'p',desc);
+  el(body,'p','Send a public source and contact details for verification. Do not send patient records or confidential materials. Editorial review does not guarantee publication.');
+  const a=el(body,'a','revqorabio@gmail.com','cta');a.href='mailto:revqorabio@gmail.com';return;
+ }
+ el(body,'p','Biomedical engineering and MedTech · Reading guides');
+ for(const [i,[title,text,source,url]] of lessons.entries()){
+  const d=el(body,'details','','lesson');d.open=String(i)===id;
+  el(d,'summary',title);el(d,'p',text);link(d,source,url);
+ }
+}
+const editions=[...document.querySelectorAll('body main #daily-brief article')];
+export function archive(){
+ const grid=editions[0]?.parentElement;
+ if(!grid||!location.pathname.endsWith('daily-brief.html'))return;
+ document.getElementById('browse-editions')?.remove();
+ const panel=el(grid.parentNode,'div','','bio-form browse');panel.id='browse-editions';grid.before(panel);
+ const q=field(panel,'Search','search');
+ const filter=field(panel,'Category',[[0,tr('All')],[1,tr('Research discovery')],[2,tr('Opportunities')],[3,'Sunday Bio Digest']]);
+ const order=field(panel,'Edition',[['new',tr('Newest first')],['old','#001 →']]);
+ const count=el(panel,'output');
+ function update(){
+  const pattern=[/./,/research|academic/i,/opportunit|deadline|eligibil/i,/sunday/i][filter.selectedIndex];
+  let n=0;
+  const sorted=order.value==='old'?[...editions].reverse():editions;
+  for(const item of sorted){
+   const text=item.innerText+' '+decodeURI(item.querySelector('a').pathname).replaceAll('-',' ');
+   item.hidden=!pattern.test(text)||!text.toLowerCase().includes(q.value.toLowerCase().trim());
+   if(!item.hidden)n++;
+   grid.append(item);
+  }
+  count.value=tr('Results')+' · '+n;
+ }
+ panel.oninput=update;
+ button(panel,'Clear filters',()=>{q.value='';filter.selectedIndex=order.selectedIndex=0;update()});
+ update();
+}
+export function highlights(hero,data){
+ document.querySelector('.feature-band')?.remove();
+ const band=el(hero.parentNode,'section','','feature-band');hero.after(band);
+ const grid=el(band,'div','','grid');
+ for(const [i,[name,k,desc]] of [
+  ['Opportunities','explore',data.find(p=>p.kind==='Opportunities')?.title],
+  ['Research discovery','research',data.find(p=>p.kind==='Research record')?.title],
+  ['Career roadmaps','paths','12 · '+tr('Career paths')]
+ ].entries()){
+  const a=link(grid,'','#bio/'+k,'card gateway');
+  el(a,'small','0'+(i+1)+'   /   BIO');el(a,'h2',tr(name));el(a,'span',desc||tr('Explore'));
+ }
+ const s=el(band,'div','','crosslinks');
+ link(s,'Biomedical Knowledge Center','#bio/knowledge');link(s,'Collaboration','#bio/collaboration');
+}

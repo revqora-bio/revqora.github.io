@@ -24,6 +24,7 @@ export function card(parent,p,heading='h3'){
  a.lang=p.translated?locale:p.locale;a.dir='auto';
  el(c,'p',[p.organization||p.institution,tr(p.specialty)].filter(Boolean).join(' · '));
  if(p.deadline)el(c,'strong',date(p.deadline)+' · '+(closed(p)?tr('Expired'):(days(p)<=7?tr('Closing soon')+' · ':'')+tr('Days remaining')+' '+days(p)),'deadline');
+ if(p.verified_at)el(c,'small','✓ '+tr('Official source')+' · '+date(p.verified_at),'source-stamp');
  languageLabel(c,p);
  return c;
 }
@@ -42,6 +43,8 @@ export function explorer(parent,data,research=false){
  const by=field(advanced,'Deadline','date');
  const sort=field(controls,'Sort',['Newest first','Closing soon','Expired']);
  button(advanced,'Clear filters',()=>{for(const i of controls.querySelectorAll('input,select'))i.tagName==='SELECT'?i.selectedIndex=0:i.value='';update()});
+ button(advanced,'Close',()=>{panel.open=false;panel.querySelector('summary').focus()});
+ panel.onkeydown=e=>{if(e.key==='Escape'){panel.open=false;panel.querySelector('summary').focus()}};
  const total=el(parent,'p');total.role='status';
  const grid=el(parent,'div','','grid');
  function update(){
@@ -53,7 +56,7 @@ export function explorer(parent,data,research=false){
   }).sort((a,b)=>sort.value==='Closing soon'?days(a)-days(b):Date.parse(b.publish_at||b.verified_at)-Date.parse(a.publish_at||a.verified_at));
   total.textContent=tr('Results')+' · '+results.length;
   for(const item of results)card(grid,item,'h2');
-  if(!results.length)el(grid,'p',tr('No results'));
+  if(!results.length){el(grid,'p',tr('No results'));button(grid,'Clear filters',()=>advanced.querySelector('button').click())}
  }
  controls.oninput=update;update();
 }

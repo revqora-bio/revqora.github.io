@@ -26,9 +26,11 @@ with sync_playwright() as engine:
  page.locator('.account-menu a').first.press('Escape')
  assert menu.evaluate('el=>!el.parentElement.open && document.activeElement===el')
  for _ in range(2):
+  if not page.locator('#theme').is_visible():menu.click()
   theme=page.locator('#theme')
   assert page.get_by_role('button',name=theme.inner_text(),exact=True).count()==1
   theme.click()
+ if page.locator("#theme").is_visible():menu.click()
  for code in langs:
   page.evaluate("""lang=>{document.getElementById('locale').click();document.querySelector('#choices button[lang="'+lang+'"]').click()}""",code)
   page.wait_for_function("""code=>document.body.dataset.locale===code&&document.querySelector('#workspace h1')""",arg=code)
@@ -50,7 +52,7 @@ with sync_playwright() as engine:
   if route in ['student','company','admin']:assert page.locator('.login input').count()==0
   if route=='search':
    assert page.evaluate("document.activeElement.type==='search'")
-   page.get_by_label('Search the site',exact=True).fill('EMBL')
+   page.get_by_role('searchbox',name='Search the site').fill('EMBL')
    assert page.locator('#workspace .grid a').count()>=2
   if route=='paths':assert page.locator('#workspace .grid a').count()==12
   if route=='toolkit':
