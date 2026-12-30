@@ -20,7 +20,7 @@ const original = Element.prototype.animate;
 Element.prototype.animate = function(frames, options){
  const effect = original.call(this,frames,options);
  if(frames[0].translate){
-  const sample = {node:this, mid:false};
+  const sample = {node:this, mid:false, effect};
   scrollLog.push(sample);
   const tick = ()=>{
    const style = getComputedStyle(this);
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
             for y in range(0,page.evaluate('document.documentElement.scrollHeight'),height//2):
                 page.evaluate('y=>scrollTo({top:y,behavior:"instant"})',y)
                 page.wait_for_timeout(75)
-            page.wait_for_timeout(820)
+            page.wait_for_function("scrollLog.every(s=>s.effect.playState==='finished')")
             stats = page.evaluate('''()=>[scrollLog.length,scrollLog.some(s=>s.mid),
               new Set(scrollLog.map(s=>s.node)).size,document.documentElement.scrollWidth-innerWidth,
               scrollLog.every(s=>getComputedStyle(s.node).opacity==='1')]''')
