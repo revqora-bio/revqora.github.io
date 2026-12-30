@@ -1,4 +1,4 @@
-"""Capture actual CSS timeline samples plus real-time route, local progress and archive checks."""
+"""Verify animation events, route history, local progress and archive interactions."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,shutil,json
@@ -44,6 +44,9 @@ with sync_playwright() as p:
  page.wait_for_timeout(700)
  assert page.evaluate('samples.includes("bio-enter")')
  shot('research')
+ page.locator('.countries').get_by_role('button',name='Germany',exact=True).click()
+ assert page.locator('#workspace .bio-item').count()==1
+ page.locator('.countries button').first.click()
  page.go_back()
  page.wait_for_selector('.lead')
  assert not page.locator('.opening').count()
@@ -55,6 +58,7 @@ with sync_playwright() as p:
  page.wait_for_timeout(950)
  shot('mobile')
  page.locator('.account-menu summary').click()
+ page.wait_for_timeout(350)
  shot('menu')
  page.locator('.menu-list a[href$="#bio/paths"]').click()
  page.locator('#workspace .grid a').first.click()
@@ -72,7 +76,7 @@ with sync_playwright() as p:
  page.locator('.browse button').click()
  assert page.locator('article:visible').count()==19
  page.locator('.browse select').last.select_option('old')
- assert page.locator('article').first.locator('span').inner_text()=='Introduction'
+ assert page.locator('article').first.locator('span').text_content()=='Introduction'
  page.locator('.browse button').click()
  page.wait_for_timeout(700)
  shot('archive')
@@ -82,7 +86,7 @@ with sync_playwright() as p:
  page.wait_for_selector('.lesson[open]')
  assert page.locator('.lesson').count()==8
  page.goto(base+'index.html#bio/collaboration')
- page.wait_for_selector('a[href^="mailto:"] >> visible=true')
+ page.wait_for_selector('.learning a[href^="mailto:"]')
  assert not errors,errors
  print('Passed route history, menu, local progress, archive, learning and contact checks',flush=True)
  b.close()

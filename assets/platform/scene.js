@@ -1,7 +1,7 @@
 import {el,link,tr,locale} from './common.js';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const nav=document.querySelector('nav');
-const narrow=matchMedia('(max-width:1250px)');
+const narrow=matchMedia('(max-width:1090px)');
 const originals=[...nav.querySelectorAll('a:not(.brand)')];
 const brand=nav.querySelector('.brand');
 const types=['home','explore','research','paths','toolkit','knowledge','collaboration','search'];
@@ -33,7 +33,7 @@ export function header(pages){
  for(const k of keys)link(primary,pages[k],'#bio/'+k);
  primary.append(originals[0],originals[4]);
  for(const node of [...primary.children]){
-  const href=node.getAttribute('href');
+
   if(node.hash?location.hash.split('/').slice(0,2).join('/')===node.hash:!location.hash&&node.pathname===location.pathname)node.setAttribute('aria-current','page');
   else node.removeAttribute('aria-current');
 
@@ -156,7 +156,8 @@ function helix(canvas){
  reduce.onchange=sync;document.addEventListener('visibilitychange',sync);
 }
 export function picture(parent,file=network){
- const img=el(parent,'img','','panorama');img.src=file;img.srcset='assets/brand/network-small.webp 960w, banner.webp 2048w';img.alt='REVQORA BIO';img.loading='lazy';return img;
+ const networkView=el(parent,'div','','network-view');
+ const img=el(networkView,'img','','panorama');img.src=file;img.srcset='assets/brand/network-small.webp 960w, banner.webp 2048w';img.alt='REVQORA BIO · Global Biomedical Engineering & MedTech Network';img.loading='lazy';return img;
 }
 export function landing(main){
  if(!document.querySelector('footer .seal')){

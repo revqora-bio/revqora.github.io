@@ -174,7 +174,8 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
 @media(prefers-reduced-motion:no-preference){
  @keyframes bio-enter{from{opacity:0;transform:translateX(var(--travel,18px))}to{opacity:1;transform:none}}
  .platform>div{animation:bio-enter .46s cubic-bezier(.18,.74,.26,1)}
- .pitch>*{animation:appear .68s both}
+ @keyframes pitch-in{from{transform:translateY(18px)}}
+ .pitch>*{animation:pitch-in .68s cubic-bezier(.18,.74,.26,1) both}
  .pitch h1{animation-delay:.11s}.pitch p{animation-delay:.2s}.pitch .actions{animation-delay:.3s}
  .timeline details[open] p,.lesson[open] p,.browse~.grid article:not([hidden]){animation:appear .35s both}
  .unified .primary-links a:after,.gateway,.mission img,.panorama{transition:transform .4s,background-color .3s}
@@ -184,7 +185,7 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
  ::view-transition-new(root){animation:bio-enter .48s both}
 }
 @media(prefers-reduced-motion:reduce){.opening,.motion-control{display:none}}
-@media(max-width:1250px){.unified .primary-links{display:none}.menu-list .mobile-link{display:block}}
+@media(max-width:1090px){.unified .primary-links{display:none}.menu-list .mobile-link{display:block}}
 @media(max-width:800px){
  header{position:relative}
  .unified .brand{font-size:.89rem;gap:4px}
@@ -216,3 +217,26 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
 .opening:before{display:none}
 .opening canvas{position:absolute;width:max(90vw,680px);opacity:.76;animation:drift 2.4s both}
 .opening .orbit{z-index:1}
+.unified .menu-list{inset-inline:auto 0;animation-name:appear}
+.anatomy{mask-image:linear-gradient(90deg,transparent,#000 19%,#000 67%,transparent 87%)}
+@media(max-width:800px){.actions .cta,.actions .pill{text-align:center}}
+
+@font-face{font-family:BioSymbols;src:local("DejaVu Sans");unicode-range:U+2197,U+2713}
+a,.source-stamp{font-family:BioSymbols,system-ui,sans-serif}
+.network-view{position:relative;overflow:hidden;border-radius:18px;margin:20px 0 32px}
+.network-view img{margin:0}
+.network-view:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 79% 31%,#fff 0.1%,#2dd4bf99 .5%,transparent 2.6%),radial-gradient(circle at 93% 24%,#fff 0.1%,#2dd4bf88 .5%,transparent 2.6%),radial-gradient(circle at 86% 56%,#fff 0.1%,#2dd4bf99 .5%,transparent 2.6%)}
+.countries{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}
+.countries button{border-radius:24px;font-weight:560;padding:9px 15px}
+.countries [aria-pressed=true]{background:var(--accent);color:var(--bg)}
+body.light .countries [aria-pressed=true]{color:white}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes network{from{opacity:.25}to{opacity:1}}
+ .network-view:after{animation:network 1.4s alternate 3}
+ .platform .refine[open] .bio-form{animation:appear .3s both}
+}
+@media(min-width:1091px) and (max-width:1250px){
+ header .wrap{padding-inline:22px}
+ nav.unified{font-size:.78rem;gap:10px}
+ .unified .primary-links{gap:12px}
+}

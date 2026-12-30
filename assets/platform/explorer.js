@@ -33,12 +33,26 @@ export function explorer(parent,data,research=false){
  const controls=el(parent,'div','','bio-form');
  const q=field(controls,'Search opportunities');
  const panel=el(controls,'details','','refine');
+ panel.ontoggle=()=>{if(panel.open&&matchMedia('(max-width:800px)').matches)panel.scrollIntoView({block:'nearest'})};
  el(panel,'summary',tr('Filter'));
  const advanced=el(panel,'div','','bio-form');
  const filters={};
  for(const [key,label] of Object.entries({country:'Country',institution:'Institution',category:'Category',specialty:'Specialization',funding:'Funding',degree:'Degree',eligibility:'Eligibility',mode:'Location'})){
   const values=[...new Set(items.flatMap(p=>key==='country'?p.country.split(', '):[p[key]]).filter(Boolean))].sort();
   filters[key]=field(advanced,label,[['',tr('All')],...values]);
+ }
+ const regions=[];
+ if(research){
+  const countries=el(parent,'div','','countries');
+  countries.setAttribute('role','group');
+  countries.setAttribute('aria-label',tr('Country'));
+  for(const option of filters.country.options){
+   const chip=button(countries,option.text,()=>{
+    filters.country.value=option.value;
+    update();
+   });
+   regions.push([chip,option.value]);
+  }
  }
  const by=field(advanced,'Deadline','date');
  const sort=field(controls,'Sort',['Newest first','Closing soon','Expired']);
@@ -48,6 +62,7 @@ export function explorer(parent,data,research=false){
  const total=el(parent,'p');total.role='status';
  const grid=el(parent,'div','','grid');
  function update(){
+  for(const [chip,value] of regions)chip.setAttribute('aria-pressed',String(filters.country.value===value));
   grid.replaceChildren();
   const results=items.filter(p=>{
    if(closed(p)!==(sort.value==='Expired')||by.value&&(!p.deadline||p.deadline>by.value))return false;
