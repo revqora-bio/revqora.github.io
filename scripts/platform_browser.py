@@ -14,6 +14,7 @@ with sync_playwright() as engine:
  page.on('pageerror',lambda e:errors.append(str(e)))
  def visit(key):
   page.goto(base+'index.html#bio/'+key)
+  page.wait_for_function('route=>document.querySelector("#workspace")?.dataset.route===route',arg='#bio/'+key)
   page.wait_for_selector('#workspace h1')
  def fit():
   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),page.url
@@ -33,7 +34,7 @@ with sync_playwright() as engine:
  if page.locator("#theme").is_visible():menu.click()
  for code in langs:
   page.evaluate("""lang=>{document.getElementById('locale').click();document.querySelector('#choices button[lang="'+lang+'"]').click()}""",code)
-  page.wait_for_function("""code=>document.body.dataset.locale===code&&document.querySelector('#workspace h1')""",arg=code)
+  page.wait_for_function("""code=>document.body.dataset.locale===code&&document.querySelector('#workspace').lang===code&&document.querySelector('#workspace h1')""",arg=code)
   assert page.locator('#workspace h1').inner_text()==json.load(open(f'assets/platform/locales/{code}.json'))['Workspace'],code
   fit()
  print('50 workspace locale switches passed',flush=True)
@@ -82,6 +83,7 @@ with sync_playwright() as engine:
  page.wait_for_function("!!navigator.serviceWorker.controller")
  page.context.set_offline(True)
  page.goto(base+'index.html#bio/explore')
+ page.reload()  # Force a document request with the bookmark fragment while offline.
  page.wait_for_selector('.bio-item')
  assert page.get_by_text('You are offline.',exact=True).is_visible()
  assert not errors,errors

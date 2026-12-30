@@ -46,6 +46,7 @@ jobs:
           python scripts/archive_test.py
           python scripts/platform_browser.py
           python scripts/cinematic.py
+          python scripts/repair_browser.py
       - run: npm audit
       - if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: python scripts/links.py
