@@ -165,7 +165,7 @@ export async function admin(parent){
   const key=field(f,'Title','text','',true),value=field(f,'Description','textarea','',true);
   const log=collapsible(parent,tr('Audit log'));
   for(const a of audit.sort((a,b)=>b.id-a.id))el(log,'p',a.created+' · '+a.action+' · '+a.actor+' · '+a.entity);
-  link(parent,'Website health','https://github.com/revqora-bio/revqorabio.github.io/actions','pill');
+  link(parent,'Website health','https://github.com/revqora-bio/revqora.github.io/actions','pill');
  }
  editor(parent,null);
  const q=collapsible(parent,tr('Source monitoring'));

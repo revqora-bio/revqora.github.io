@@ -2,7 +2,7 @@ from pathlib import Path
 from subprocess import check_output
 from concurrent.futures import ThreadPoolExecutor
 import time
-base='https://revqora-bio.github.io/revqorabio.github.io/'
+base='https://revqora-bio.github.io/revqora.github.io/'
 def compare(path):
  for attempt in range(3):
   data=check_output(['curl','-fsSL','--retry','2','--max-time','20',base+str(path)])
