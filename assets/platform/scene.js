@@ -119,7 +119,7 @@ function helix(canvas){
   const scale=Math.min(devicePixelRatio,1.5);
   canvas.width=w*scale;canvas.height=h*scale;ctx.scale(scale,scale);draw(0);
  }).observe(canvas);
- new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(canvas);
+ if(window.IntersectionObserver)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(canvas);
  reduce.onchange=sync;document.addEventListener('visibilitychange',sync);
 }
 export function picture(parent,file=network){
@@ -158,5 +158,5 @@ export function landing(main){
  link(buttons,tr('Explore opportunities ↗').replace('↗','').trim(),'#bio/explore','cta');
  link(buttons,'Research discovery','#bio/research','pill');
  link(pitch,'Career paths','#bio/paths','pathway');
- reveal(main);
+ // app.js observes the homepage after highlights settle the section positions.
 }
