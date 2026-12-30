@@ -1,5 +1,6 @@
 from xml.etree import ElementTree
 from inventory import *
+from legal import validate_legal
 from datetime import datetime
 from urllib.parse import unquote,urlsplit
 import html5lib,tinycss2,subprocess
@@ -32,6 +33,7 @@ for code in languages:
   assert identical==set(same.get(code,[])),(code,'check identical values',identical^set(same.get(code,[])))
   assert all(data[k]!=k for k in glossary),code
  print(code,len(data),'keys;',sum(k==v for k,v in data.items()),'identical')
+validate_legal()
 docs={}
 site=Path.cwd().resolve()
 parent=Path('revqora/index.html')
@@ -58,7 +60,7 @@ assert 'Sitemap: '+base+'sitemap.xml' in Path('robots.txt').read_text()
 for name in ('privacy-policy.html','terms.html'):
  doc=docs[name]
  assert doc.select_one('[rel=canonical]')['href']==doc.select_one('[property="og:url"]')['content']==base+name
- assert base+name in locations and doc.select_one('article[lang=en][translate=no]')
+ assert base+name in locations and doc.select_one('article.legal-copy')
  assert not doc.select('iframe,form,script[src^=http]')
  assert doc.select_one('[property="og:title"]')['content']==doc.title.text
  assert doc.select_one('[property="og:description"]')['content']==doc.select_one('[name=description]')['content']

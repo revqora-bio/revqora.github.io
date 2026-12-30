@@ -25,7 +25,7 @@ const bindings = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
   const node = walker.currentNode, source = node.data.trim();
-  if (!source || node.parentElement.closest('script,noscript,.brand,.opening,[translate="no"]') ||
+  if (!source || node.parentElement.closest('script,noscript,.brand,.opening,.legal-copy,.legal-links') ||
       ['REVQORA BIO','revqorabio@gmail.com'].includes(source)) continue;
   const original = node.data;
   const issueLink = source.match(/^Read Edition (#\d+) on Substack ↗$/);
@@ -49,20 +49,51 @@ for (const attr of ['aria-label','placeholder']) {
     bindings.push(() => el.setAttribute(attr,t(key)));
   }
 }
-// Add reviewed interface labels here. Never pass the legal prose to translation.
-const legalLabels = {
-  en: {privacy:'Privacy Policy',terms:'Terms of Use',contact:'Contact',
-       effective:'Effective date',updated:'Last updated',navigation:'Legal and contact'}
-};
-function legalInterface(code) {
-  const labels=legalLabels[code] || legalLabels.en;
-  for (const node of document.querySelectorAll('[data-legal]')) {
-    const text=labels[node.dataset.legal];
-    node.lang=text && labels!==legalLabels.en ? code : 'en';
-    node.dir=node.lang==='en' ? 'ltr' : document.documentElement.dir;
-    if (node.hasAttribute('aria-label')) node.setAttribute('aria-label',text || legalLabels.en[node.dataset.legal]);
-    else node.textContent=text || legalLabels.en[node.dataset.legal];
+// Keep the static English DOM as fallback, including the original link targets.
+const legalPage = document.head.dataset.legalPage;
+const legalSource = [...document.querySelectorAll('[data-legal]')].map(node=>{
+  const key=node.dataset.legal;
+  const original=node.cloneNode(true);
+  const references=new Map();
+  for (const a of original.querySelectorAll('[data-ref]')) {
+    references.set(a.dataset.ref,a);
+    a.replaceWith('{'+a.dataset.ref+'}');
   }
+  return {node,key,references,source:original.getAttribute('aria-label') || original.textContent};
+});
+const legalTokens = text => (text.match(/REVQORA BIO|REVQORA|Daily Bio Brief|MedTech|GitHub Pages|GitHub|HTTPS|Substack|Linktree|Supabase|\bIP\b|\{\w+\}/g)||[]).sort().join('|');
+function legalInterface(code,labels) {
+  function lookup(key,english) {
+    if (code==='en') return english;
+    const text=labels?.[key];
+    if (typeof text==='string' && text.trim() && !/[<>\d⁇�]/.test(text) &&
+        legalTokens(text)===legalTokens(english)) return text;
+    missing.add('legal.'+key);
+    return english;
+  }
+  for (const {node,key,references,source} of legalSource) {
+    const text=lookup(key,source);
+    const fallback=missing.has('legal.'+key);
+    node.lang=fallback?'en':code;
+    node.dir=fallback?'ltr':document.documentElement.dir;
+    if (node.hasAttribute('aria-label')) {
+      node.setAttribute('aria-label',text);
+      continue;
+    }
+    const parts=text.split(/(\{\w+\})/g).map(part=>{
+      const ref=part.slice(1,-1);
+      if (!part.startsWith('{') || !references.has(ref)) return part;
+      const a=references.get(ref).cloneNode(true);
+      if (ref!=='email' && !fallback) {
+        a.textContent=lookup(ref,a.textContent);
+        if (missing.has('legal.'+ref)) {a.lang='en';a.dir='ltr'}
+      }
+      return a;
+    });
+    node.replaceChildren(...parts);
+  }
+  return legalPage ? [lookup(legalPage,titleKey),lookup(legalPage+'.description',description)]
+                   : [t(titleKey),t(description)];
 }
 const titleKey = document.title.split(' |')[0];
 const description = document.querySelector('[name=description]').content;
@@ -176,8 +207,12 @@ reset.onclick=()=>select('en',true);
 async function select(code,remember=false) {
   const version=++revision;
   dialog.close();
-  let data={};
-  try { if(code!=='en') data=await json('i18n/'+code); }
+  let data={},legal={};
+  try {
+    if (code!=='en') [data,legal]=await Promise.all([
+      json('i18n/'+code),json('i18n/legal/'+code).catch(()=>({}))
+    ]);
+  }
   catch {
     if (version!==revision) return;
     if (!document.body.dataset.locale) await select('en');
@@ -194,11 +229,10 @@ async function select(code,remember=false) {
   document.documentElement.lang=lang;
   document.documentElement.dir=['ar','ur','fa','he'].includes(lang)?'rtl':'ltr';
   bindings.forEach(apply=>apply());
-  legalInterface(lang);
-  const canonicalLegal = document.head.getAttribute('translate')==='no';
-  document.title=(canonicalLegal ? titleKey : t(titleKey))+' | REVQORA BIO';
+  const [pageTitle,pageDescription]=legalInterface(lang,legal);
+  document.title=pageTitle+' | REVQORA BIO';
   document.querySelector('[property="og:title"]').content=document.title;
-  for (const el of document.querySelectorAll('[name=description],[property="og:description"]')) el.content=canonicalLegal ? description : t(description);
+  for (const el of document.querySelectorAll('[name=description],[property="og:description"]')) el.content=pageDescription;
   label.textContent=languages[lang];
   heading.textContent=t('Language');
   trigger.setAttribute('aria-label',heading.textContent+' · '+label.textContent);

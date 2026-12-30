@@ -10,9 +10,9 @@ def inventory():
  keys=set(read('glossary')+read('interface'))
  for file in Path('.').glob('*.html'):
   doc=BeautifulSoup(file.read_text(),'html.parser')
-  # The canonical legal copy and its metadata are outside machine translation.
-  for block in doc.body.select('[translate="no"]'):block.decompose()
-  if doc.head.get('translate')!='no':
+  # Legal strings use their own keyed dictionaries.
+  for block in doc.body.select('.legal-copy,.legal-links'):block.decompose()
+  if not doc.head.has_attr('data-legal-page'):
    keys.add(doc.title.text.split(' |')[0])
    keys.add(doc.select_one('[name=description]')['content'])
   for node in doc.body.find_all(string=True):
