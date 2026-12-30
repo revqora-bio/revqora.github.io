@@ -16,11 +16,11 @@ function languageLabel(parent,p){
  el(parent,'small',text,'muted');
  if(p.original)button(parent,'Read the original',()=>safeText(parent,p.original.title+'\n'+p.original.body));
 }
-export function card(parent,p){
+export function card(parent,p,heading='h3'){
  const c=el(parent,'article','','card bio-item');
  if(p.logo)image(c,p.logo);
  el(c,'div',[p.featured?tr('Featured'):'',tr(p.category||p.kind),p.country].filter(Boolean).join(' · '),'tag');
- const a=link(el(c,'h3'),p.title,'#bio/item/'+p.id);
+ const a=link(el(c,heading),p.title,'#bio/item/'+p.id);
  a.lang=p.translated?locale:p.locale;a.dir='auto';
  el(c,'p',[p.organization||p.institution,tr(p.specialty)].filter(Boolean).join(' · '));
  if(p.deadline)el(c,'strong',date(p.deadline)+' · '+(closed(p)?tr('Expired'):(days(p)<=7?tr('Closing soon')+' · ':'')+tr('Days remaining')+' '+days(p)),'deadline');
@@ -52,7 +52,7 @@ export function explorer(parent,data,research=false){
    return Object.entries(filters).every(([k,i])=>!i.value||(k==='country'?p.country.split(', ').includes(i.value):p[k]===i.value));
   }).sort((a,b)=>sort.value==='Closing soon'?days(a)-days(b):Date.parse(b.publish_at||b.verified_at)-Date.parse(a.publish_at||a.verified_at));
   total.textContent=tr('Results')+' · '+results.length;
-  for(const item of results)card(grid,item);
+  for(const item of results)card(grid,item,'h2');
   if(!results.length)el(grid,'p',tr('No results'));
  }
  controls.oninput=update;update();

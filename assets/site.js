@@ -98,6 +98,7 @@ function render() {
   if (!count) element('p',t('No matching resources. Try changing the filters.'),$('results'));
 }
 function theme(light) {
+  $('theme').removeAttribute('aria-label');
   document.body.classList.toggle('light',light);
   $('theme').textContent=t(light?'Dark mode':'Light mode');
 }

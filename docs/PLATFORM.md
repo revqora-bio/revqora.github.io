@@ -1,5 +1,7 @@
 # Biomedical platform review guide
 
+**Activation deferred.** Follow the [custom-domain checklist](CUSTOM-DOMAIN.md) for the future production origin. The Pages URLs below describe the current static host only.
+
 The static site and the separate parent site remain on Pages. Visit index.html#bio/home to explore. Empty endpoint and publishableKey in assets/platform/config.js keep hosted account operations disabled. With configuration, approved database publications drive the workspace and supplement static pages. A database outage must be reported, never silently replaced with outdated entries.
 
 ## Data and access

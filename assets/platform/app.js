@@ -12,6 +12,9 @@ function navigation(){
  bar.replaceChildren();bar.setAttribute('aria-label',tr('Workspace'));
  for(const key of ['home','explore','research','paths','search'])route(bar,key);
  const menu=el(bar,'details','','account-menu');
+ menu.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}
+ });
  el(menu,'summary',tr('Account'));
  const list=el(menu,'div');
  for(const key of ['student','company','admin','privacy'])route(list,key);
@@ -44,7 +47,7 @@ async function search(parent,data){
   for(const [name,url,body] of records)if((name+' '+body).toLowerCase().includes(q))link(grid,name,url,'card bio-item');
   if(!grid.children.length)el(grid,'p',tr('No results'));
  };
- input.oninput();input.focus();
+ input.oninput();
 }
 let revision=0;
 async function render(){
@@ -108,7 +111,8 @@ async function render(){
   }else hub(frame,data);
   if(v!==revision)return;
   root.replaceChildren(frame);
-  h.focus({preventScroll:true});window.scrollTo(0,0);
+  if(key==='search')root.querySelector('input[type=search]').focus();
+  else {h.focus({preventScroll:true});window.scrollTo(0,0)}
  }catch{
   if(v!==revision)return;
   if(!active)return;

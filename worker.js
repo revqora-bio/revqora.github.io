@@ -1,4 +1,4 @@
-const prefix='revqora-bio-public-',cacheName=prefix+'v2';
+const prefix='revqora-bio-public-',cacheName=prefix+'v3';
 const files=['index.html','about.html','career-resources.html','opportunities.html','daily-brief.html','logo.webp','banner.webp','manifest.webmanifest',
  'assets/entries.json','assets/socials.json','assets/site.css','assets/site.js','assets/i18n/languages.json',
  ...['app.js','common.js','config.js','explorer.js','paths.js','platform.css','privacy.txt','catalog.json','locales/en.json','icon192.png','icon512.png'].map(f=>'assets/platform/'+f)];
