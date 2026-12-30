@@ -251,3 +251,18 @@ body.light .countries [aria-pressed=true]{color:white}
 .mission-mark{float:none;margin:20px auto 0;display:block}
 .mission{min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 @media(max-width:900px){.mission{grid-template-columns:minmax(0,1fr)}}
+
+/* Public previews are links to launch information, never simulated auth forms. */
+.launch-panel{position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,5vw,70px);border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 95% 3%,#2dd4bf22,transparent 55%),var(--surface)}
+.launch-panel:after{content:"";position:absolute;inset:-140px -140px auto auto;width:400px;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 18px,#2dd4bf21 19px 20px);z-index:-1}
+.launch-panel h2{font-size:clamp(1.7rem,3.8vw,3rem);line-height:1.13;max-width:23ch;margin-block:24px}
+.launch-panel p{max-width:64ch}
+.launch-status{color:var(--accent);font-weight:630}
+.preview-tags,.resource-index,.preview-links{display:flex;flex-wrap:wrap;gap:12px;padding:0}
+.preview-tags li,.gate-link{list-style:none;border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:var(--bg);color:var(--text)}
+.gate-link{display:inline-flex;align-items:center;gap:8px;margin-block:12px}
+.gate-link:before{content:"";width:12px;height:10px;border:1.5px solid var(--accent);border-radius:3px;box-shadow:0 -6px 0 -2px var(--bg),0 -7px 0 -1px var(--accent)}
+.gate-link:hover{border-color:var(--accent)}
+.preview-links a,.resource-index a{flex:1 1 220px;display:block;padding:18px;font-weight:640}
+.resource-index a:focus,.resource-index a:hover,.preview-links a:hover{border-color:var(--accent)}
+.categories button span{font-variant-numeric:tabular-nums;padding-inline-start:4px}

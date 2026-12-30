@@ -1,3 +1,4 @@
+import {gateLink,studentGuard} from './access.js';
 import {el,box,link,button,field,tr,db,user,account,ok,rows,download,toast,locale} from './common.js';
 import {card} from './explorer.js';
 export const paths=[
@@ -26,11 +27,12 @@ export const templates={
 };
 export async function checklist(parent,track,steps){
  const p=box(parent,'Checklist');
- const remote=account?.role==='Student'&&!account.suspended;
+ const remote=studentGuard();
  const completed=new Set(remote?(await ok(db.from('progress').select('step').eq('track',track))).map(x=>x.step):[]);
  const key='bio-roadmap:'+track;
  if(!remote){
   el(p,'p','Progress stays in this browser on this device. It does not sync to your account.','muted').lang='en';
+  gateLink(p,'Save roadmap progress to cloud');
   try{for(const step of JSON.parse(localStorage.getItem(key)||'[]'))if(steps.includes(step))completed.add(step)}catch{toast('An error occurred')}
  }
  const meter=el(p,'progress');meter.max=steps.length;meter.value=completed.size;meter.setAttribute('aria-label',tr('Progress'));
@@ -78,6 +80,7 @@ export async function career(parent,key,data){
  if(matches.length)for(const item of matches)card(parent,item);
 }
 export function toolkit(parent,initial){
+ const catalog=el(parent,'div','','resource-index');
  const p=box(parent,'Application toolkit');
  const choose=field(p,'File',Object.keys(templates));
  if(Object.hasOwn(templates,initial))choose.value=initial;
@@ -86,6 +89,13 @@ export function toolkit(parent,initial){
  const drafts={};
  function show(){editor.value=drafts[choose.value]??templates[choose.value].join('\n\n')}
  editor.oninput=()=>drafts[choose.value]=editor.value;
+ for(const title of Object.keys(templates)){
+  const a=link(catalog,title,'#bio/toolkit/'+encodeURIComponent(title),'card');
+  a.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();choose.value=title;show();editor.focus();
+  };
+ }
  choose.onchange=show;show();
  button(p,'Download',()=>download(choose.value+'.txt',editor.value),'primary');
 }

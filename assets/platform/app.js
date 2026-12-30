@@ -9,8 +9,10 @@ const route=(node,key)=>link(node,pages[key],'#bio/'+key,'bio-link');
 const nativeTitle=()=>document.querySelector('[property="og:title"]').content;
 const originalDesc=()=>document.querySelector('[property="og:description"]').content;
 function hub(parent,data){
+ const preview=el(parent,'div','','preview-links');
+ for(const key of ['student','company'])link(preview,pages[key],'#bio/'+key,'card hub-link');
  const grid=el(parent,'div','','grid');
- for(const name of ['explore','research','paths','toolkit','knowledge','collaboration','student','company','search','privacy']){
+ for(const name of ['explore','research','paths','toolkit','knowledge','collaboration','search','privacy']){
   const p=link(grid,pages[name],'#bio/'+name,'card bio-item hub-link');
   el(p,'span','').setAttribute('aria-hidden','true');
  }
@@ -19,7 +21,7 @@ function hub(parent,data){
 async function search(parent,data){
  const input=field(parent,'Search the site','search');
  const grid=el(parent,'div','','grid');
- const records=[...Object.entries(pages).filter(([key])=>key!=='reset').map(([k,v])=>[tr(v),'#bio/'+k,''])];
+ const records=[...Object.entries(pages).filter(([key])=>!['reset','admin'].includes(key)).map(([k,v])=>[tr(v),'#bio/'+k,''])];
  const {paths,templates}=await import('./paths.js');
  for(const [title,description] of paths)records.push([tr(title),'#bio/paths/'+encodeURIComponent(title),description]);
  for(const title of Object.keys(templates))records.push([tr(title),'#bio/toolkit/'+encodeURIComponent(title),title]);
@@ -82,7 +84,7 @@ async function render(){
   const frame=document.createElement('div');
   const privatePage=['admin','student','company','reset'].includes(key);
   if(privatePage||key==='item'||key==='paths')await session();
-  const data=['privacy','reset','toolkit','admin','company'].includes(key)?[]:config?await published():await (await fetch('assets/platform/catalog.json')).json();
+  const data=['privacy','reset','toolkit','admin','company','knowledge','collaboration'].includes(key)||key==='student'&&!config?[]:config?await published():await (await fetch('assets/platform/catalog.json')).json();
   if(v!==revision)return;
   const item=key==='item'?data.find(x=>x.id===id):null;
   const name=item?.title||tr(pages[key]||'Workspace');

@@ -1,8 +1,9 @@
+import {guards,launchNotice,permissionDenied} from './access.js';
 import {el,button,link,box,form,field,ok,db,user,account,config,tr,toast,refresh,rows,download} from './common.js';
 const redirect=new URL('index.html',location.href).href;
 export function login(parent,role){
+ if(!config)return launchNotice(parent,role);
  const area=box(parent,role,'card login');
- if(!config){el(area,'p',tr('Accounts are not connected yet.'));return}
  const f=form(area,'Sign in',async()=>{
   await ok(db.auth.signInWithPassword({email:email.value,password:password.value}));
   refresh();
@@ -25,8 +26,8 @@ export async function guard(parent,role){
  const top=el(parent,'div','','bio-row');
  el(top,'strong',user.email);
  button(top,'Sign out',async()=>{await ok(db.auth.signOut());location.hash='bio/home'});
- if(!account||account.suspended||!({'Student portal':['Student'],'Company portal':['Company'],'Super Admin':['Super Admin','Moderator']}[role]?.includes(account.role))){
-  el(parent,'p',tr('You do not have access.'));return false;
+ if(!Object.hasOwn(guards,role)||!guards[role]()){
+  permissionDenied(parent);return false;
  }
  const factors=(await ok(db.auth.mfa.listFactors())).totp;
  const assurance=await ok(db.auth.mfa.getAuthenticatorAssuranceLevel());

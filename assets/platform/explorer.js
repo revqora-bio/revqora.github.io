@@ -1,3 +1,4 @@
+import {gateLink,studentGuard} from './access.js';
 import {el,box,link,button,field,form,tr,db,account,user,ok,manage,upload,attachment,image,safeText,download,toast,refresh,locale} from './common.js';
 export const categories=['Job','Internship','Research','Fellowship','Scholarship','Workshop','Training','Conference','Hackathon'];
 export const days=p=>p.deadline?Math.round((Date.parse(p.deadline)-Date.parse(new Date().toISOString().slice(0,10)))/86400000):Infinity;
@@ -30,6 +31,7 @@ export function card(parent,p,heading='h3'){
 }
 export function explorer(parent,data,research=false){
  const items=data.filter(p=>research?['Research record'].includes(p.kind)||p.category==='Research'||p.specialty==='Biomedical Research':p.kind==='Opportunities');
+ const categories=['Internship','Job','Research','Fellowship','Scholarship','Workshop','Conference','Hackathon','Training'];
  const controls=el(parent,'div','','bio-form');
  const q=field(controls,'Search opportunities');
  const panel=el(controls,'details','','refine');
@@ -39,7 +41,7 @@ export function explorer(parent,data,research=false){
  const filters={};
  for(const [key,label] of Object.entries({country:'Country',institution:'Institution',category:'Category',specialty:'Specialization',funding:'Funding',degree:'Degree',eligibility:'Eligibility',mode:'Location'})){
   const values=[...new Set(items.flatMap(p=>key==='country'?p.country.split(', '):[p[key]]).filter(Boolean))].sort();
-  filters[key]=field(advanced,label,[['',tr('All')],...values]);
+  filters[key]=field(advanced,label,[['',tr('All')],...new Set(key==='category'&&!research?[...categories,...values]:values)]);
  }
  const regions=[];
  if(research){
@@ -54,6 +56,17 @@ export function explorer(parent,data,research=false){
    regions.push([chip,option.value]);
   }
  }
+ if(!research){
+  const strip=el(parent,'div','','countries categories');
+  strip.setAttribute('role','group');strip.setAttribute('aria-label',tr('Category'));
+  for(const option of filters.category.options){
+   const count=items.filter(p=>!option.value||p.category===option.value).length;
+   const chip=button(strip,option.text,()=>{filters.category.value=option.value;update()});
+   el(chip,'span',' '+count);
+   regions.push([chip,option.value]);
+  }
+  gateLink(parent,'Create company listing','company');
+ }
  const by=field(advanced,'Deadline','date');
  const sort=field(controls,'Sort',['Newest first','Closing soon','Expired']);
  button(advanced,'Clear filters',()=>{for(const i of controls.querySelectorAll('input,select'))i.tagName==='SELECT'?i.selectedIndex=0:i.value='';update()});
@@ -62,7 +75,7 @@ export function explorer(parent,data,research=false){
  const total=el(parent,'p');total.role='status';
  const grid=el(parent,'div','','grid');
  function update(){
-  for(const [chip,value] of regions)chip.setAttribute('aria-pressed',String(filters.country.value===value));
+  for(const [chip,value] of regions)chip.setAttribute('aria-pressed',String(filters[research?"country":"category"].value===value));
   grid.replaceChildren();
   const results=items.filter(p=>{
    if(closed(p)!==(sort.value==='Expired')||by.value&&(!p.deadline||p.deadline>by.value))return false;
@@ -91,12 +104,12 @@ export async function details(parent,p){
  const row=el(parent,'div','','bio-row');
  if(p.source)link(row,'Official source',p.source,'pill');
  if(p.specialty)link(row,'Career roadmaps','#bio/paths/'+encodeURIComponent(p.specialty),'pill');
- if(p.kind!=='Opportunities')return;
+ if(p.kind!=='Opportunities'){if(!studentGuard())gateLink(row,'Research alerts');return}
  const blocked=closed(p)||p.opens&&p.opens>new Date().toISOString().slice(0,10);
  if(p.deadline&&!closed(p))button(row,'Add to calendar',()=>calendar(p));
  if(blocked)el(row,'strong',tr('Applications are closed'));
  else if(p.apply_url&&!p.internal)link(row,'Apply',p.apply_url,'cta');
- if(account?.role!=='Student'||account.suspended){link(row,'Student portal','#bio/student','pill');return}
+ if(!studentGuard()){gateLink(row,'Save');gateLink(row,'Track application');return}
  const saved=await ok(db.from('bookmarks').select('*').eq('post',p.id));
  button(row,saved.length?'Remove':'Save',async()=>{
   await ok(saved.length?db.from('bookmarks').delete().eq('post',p.id):db.from('bookmarks').insert({post:p.id,account:user.id}));refresh();

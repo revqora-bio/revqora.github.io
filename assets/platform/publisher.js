@@ -132,8 +132,10 @@ export async function company(parent){
   if(g.status==='Approved')editor(p,g.id);
   else el(p,'p',tr('Only verified organizations can submit.'));
  }
- await publications(parent,posts);
- await applicants(parent,posts);
+ if(groups.some(g=>g.status==='Approved')){
+  await publications(parent,posts);
+  await applicants(parent,posts);
+ }
 }
 export async function admin(parent){
  if(owner()){
