@@ -25,7 +25,7 @@ const bindings = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
   const node = walker.currentNode, source = node.data.trim();
-  if (!source || node.parentElement.closest('script,noscript,.brand') ||
+  if (!source || node.parentElement.closest('script,noscript,.brand,.opening') ||
       ['REVQORA BIO','revqorabio@gmail.com'].includes(source)) continue;
   const original = node.data;
   bindings.push(() => {

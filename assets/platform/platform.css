@@ -236,3 +236,5 @@ body.light .countries [aria-pressed=true]{color:white}
  nav.unified{font-size:.78rem;gap:10px}
  .unified .primary-links{gap:12px}
 }
+.hero img{height:auto}
+.unified .account-menu summary{white-space:nowrap}

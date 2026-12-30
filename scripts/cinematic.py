@@ -18,7 +18,7 @@ with sync_playwright() as p:
  page.add_init_script("""window.samples=[];document.addEventListener('animationstart',e=>samples.push(e.animationName));
  window.scrollEffects=0;const animate=Element.prototype.animate;
  Element.prototype.animate=function(...args){window.scrollEffects++;return animate.apply(this,args)}""")
- page.goto(base+'index.html')
+ page.goto(base+'index.html',wait_until='commit')
  page.wait_for_selector('.opening')
  page.wait_for_function('samples.includes("rotation")')
  print('Opening',page.evaluate('samples'),flush=True)

@@ -67,30 +67,6 @@ const observer=new IntersectionObserver(entries=>{
 export function reveal(container){
  for(const item of container.querySelectorAll('.section,.grid>.card,.timeline>section,.feature-band'))observer.observe(item);
 }
-function opening(){
- if(!navigator.onLine||reduce.matches||location.hash||location.search)return;
- try{if(sessionStorage.getItem('bio-reveal'))return;sessionStorage.setItem('bio-reveal','1')}catch{return}
- const stage=el(document.body,'div','','opening');
- const field=el(stage,'canvas');field.width=900;field.height=520;field.setAttribute('aria-hidden','true');
- const ctx=field.getContext('2d');
- const nodes=Array.from({length:85},(_,i)=>[450+390*Math.sin(i*37)*Math.cos(i*9),260+225*Math.sin(i*9)]);
- for(const [x,y] of nodes){
-  ctx.fillStyle='#78fff5';ctx.beginPath();ctx.arc(x,y,1.35,0,7);ctx.fill();
-  ctx.strokeStyle='#36ece832';
-  for(const [u,v] of nodes)if(u<x&&Math.hypot(x-u,y-v)<105){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
- }
- stage.lang='en';
- const orbit=el(stage,'div','','orbit');
- for(const file of ['assets/brand/master.webp',emblem]){
-  const img=el(orbit,'img');img.alt='';img.src=file;
- }
- el(stage,'strong','REVQORA BIO');el(stage,'small','GLOBAL BIOMEDICAL INTELLIGENCE');
- el(stage,'span','Connect. Learn. Advance.');
- const skip=el(stage,'button','Skip');
- const finish=()=>{stage.remove();document.removeEventListener('keydown',finish)};
- skip.onclick=finish;document.addEventListener('keydown',finish);
- setTimeout(finish,2350);
-}
 function helix(canvas){
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
@@ -176,7 +152,7 @@ export function landing(main){
   const art=el(lead,'div','','strand');
   const anatomy=el(art,'div','','anatomy');anatomy.setAttribute('aria-hidden','true');
   const canvas=el(art,'canvas');canvas.setAttribute('aria-hidden','true');
-  helix(canvas);opening();
+  helix(canvas);
   el(lead,'div','','pitch');
   const old=hero.querySelector('h1');const title=el(hero,'h2');title.append(...old.childNodes);old.replaceWith(title);
   hero.querySelector('img').loading='lazy';
