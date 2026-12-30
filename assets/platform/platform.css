@@ -159,7 +159,6 @@ body:not(.light) .card:not(.gateway){background:linear-gradient(130deg,#102b3e,#
 .opening{position:fixed;z-index:90;inset:0;background:radial-gradient(circle at 50% 43%,#0c3b46,#061423 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:white;overflow:hidden;pointer-events:none;animation:exit-bio .44s 1.86s ease-in both}
 .orbit{position:relative;width:min(34vh,60vw);aspect-ratio:1;margin-bottom:4vh}
 .orbit img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;animation:appear .75s both}
-.orbit img+img{animation:appear .63s .65s both}
 .orbit:after,.orbit:before{position:absolute;content:"";inset:-6%;border-radius:50%;border:1px solid #4acbc95c;border-block-start:3px solid #adfff4;box-shadow:0 0 24px #2dd4bf52;animation:rotation 2s both}
 .orbit:before{inset:-13%;animation-direction:reverse}
 .opening strong{font-size:clamp(22px,4vw,48px);letter-spacing:.12em}
@@ -238,3 +237,17 @@ body.light .countries [aria-pressed=true]{color:white}
 }
 .hero img{height:auto}
 .unified .account-menu summary{white-space:nowrap}
+
+/* The original marks carry their own outline. Keep their entire square canvas. */
+.unified .brand img,.seal,.mission-mark,.orbit img{flex:none;object-fit:contain;aspect-ratio:1;height:auto;border-radius:0}
+.orbit{flex:none;width:min(32dvh,56vw,290px)}
+.orbit img{animation:appear .65s .12s both}
+.orbit:after,.orbit:before{animation-delay:.18s}
+.opening canvas{max-width:none;pointer-events:none}
+.opening button{min-height:44px}
+@media(max-height:480px){.opening{gap:2px}.opening strong{font-size:20px}.opening button{bottom:4px;right:6px}}
+.mission img,.platform .panorama{display:block;width:100%;height:auto;object-fit:contain;max-height:none}
+.mission img{aspect-ratio:16/9}
+.mission-mark{float:none;margin:20px auto 0;display:block}
+.mission{min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+@media(max-width:900px){.mission{grid-template-columns:minmax(0,1fr)}}

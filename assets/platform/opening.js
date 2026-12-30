@@ -1,7 +1,7 @@
 // Start before the legacy homepage is painted, independent of dictionary loading.
 (function opening(){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const emblem='assets/brand/globe.webp';
+
  function el(parent,tag,text='',className=''){
   const node=document.createElement(tag);
   node.className=className;node.textContent=text;parent.append(node);
@@ -21,13 +21,20 @@
  }
  stage.lang='en';
  const orbit=el(stage,'div','','orbit');
- for(const file of ['assets/brand/master.webp',emblem]){
-  const img=el(orbit,'img');img.alt='';img.src=file;
- }
+ const img=el(orbit,'img');
+ img.alt='';img.width=img.height=1254;img.fetchPriority='high';
+ img.src='assets/brand/master.webp';
  el(stage,'strong','REVQORA BIO');el(stage,'small','GLOBAL BIOMEDICAL INTELLIGENCE');
  el(stage,'span','Connect. Learn. Advance.');
- const skip=el(stage,'button','Skip');
- const finish=()=>{stage.remove();document.removeEventListener('keydown',finish)};
+ const skip=el(stage,'button','Skip Intro');
+ skip.type='button';
+ const finish=()=>{
+  stage.remove();document.removeEventListener('keydown',finish);
+  window.removeEventListener('hashchange',finish);reduce.removeEventListener('change',finish);
+ };
+ stage.onanimationend=e=>{if(e.target===stage)finish()};
+ window.addEventListener('hashchange',finish);
+ reduce.addEventListener('change',finish);
  skip.onclick=finish;document.addEventListener('keydown',finish);
  setTimeout(finish,2350);
 })();

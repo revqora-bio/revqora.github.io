@@ -6,7 +6,7 @@ const originals=[...nav.querySelectorAll('a:not(.brand)')];
 const brand=nav.querySelector('.brand');
 const types=['home','explore','research','paths','toolkit','knowledge','collaboration','search'];
 const hero=document.querySelector('.hero');
-const logo='assets/brand/nav.webp',emblem='assets/brand/globe.webp',network='banner.webp';
+const logo='assets/brand/nav.webp',emblem='assets/brand/master.webp',network='banner.webp';
 let last=location.href;
 const transition=()=>{
  const next=location.href;
@@ -55,7 +55,11 @@ export function header(pages){
  narrow.onchange=layout;
  layout();
  nav.classList.toggle('compact',locale!=='en');
- brand.querySelector('img').src=logo;
+ const mark=brand.querySelector('img');
+ mark.srcset=logo+' 1x, assets/brand/mark.webp 3x';
+ brand.setAttribute('aria-label','REVQORA BIO');
+ if(!location.hash&&location.pathname.match(/(?:index.html|\/)$/))brand.setAttribute('aria-current','page');
+ else brand.removeAttribute('aria-current');
 }
 const observer=new IntersectionObserver(entries=>{
  for(const entry of entries)if(entry.isIntersecting){
@@ -133,15 +137,15 @@ function helix(canvas){
 }
 export function picture(parent,file=network){
  const networkView=el(parent,'div','','network-view');
- const img=el(networkView,'img','','panorama');img.src=file;img.srcset='assets/brand/network-small.webp 960w, banner.webp 2048w';img.alt='REVQORA BIO · Global Biomedical Engineering & MedTech Network';img.loading='lazy';return img;
+ const img=el(networkView,'img','','panorama');img.src=file;img.srcset='assets/brand/network-small.webp 960w, banner.webp 2048w';img.alt='REVQORA BIO · Global Biomedical Engineering & MedTech Network';img.width=2048;img.height=682;img.sizes='(max-width: 1330px) 90vw, 1190px';img.loading='eager';return img;
 }
 export function landing(main){
  if(!document.querySelector('footer .seal')){
-  const seal=el(document.querySelector('footer .wrap'),'img','','seal');seal.src=logo;seal.alt='';seal.loading='lazy';
+  const seal=el(document.querySelector('footer .wrap'),'img','','seal');seal.src=logo;seal.srcset=logo+' 1x, assets/brand/mark.webp 3x';seal.alt='';seal.loading='lazy';
  }
  if(!hero){
   if(location.pathname.endsWith('about.html')&&!main.querySelector('.mission-mark')){
-   const img=el(main,'img','','mission-mark');img.src=emblem;img.alt='REVQORA BIO';main.prepend(img);
+   const img=el(main,'img','','mission-mark');img.src=emblem;img.width=img.height=1254;img.alt='REVQORA BIO';main.prepend(img);
   }
   reveal(main);return;
  }
