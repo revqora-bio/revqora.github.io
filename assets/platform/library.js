@@ -52,7 +52,7 @@ export function archive(){
   const source=item.querySelector('h2').textContent+' '+decodeURI(item.querySelector('a').pathname).replaceAll('-',' ');
   const names=topics.filter(([,re])=>re.test(source)).map(([name])=>name);
   matches.set(item,names);
-  if(names.length){
+  if(names.length && !item.querySelector('p')){
    const tags=el(item,'small',names.map(tr).join(' · '),'edition-topics');
    item.querySelector('a').before(tags);
   }

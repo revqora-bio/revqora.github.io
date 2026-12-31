@@ -96,6 +96,7 @@ function legalInterface(code,labels) {
                    : [t(titleKey),t(description)];
 }
 const titleKey = document.title.split(' |')[0];
+const titleSuffix = document.title.slice(titleKey.length);
 const description = document.querySelector('[name=description]').content;
 const trigger = element('button','',document.querySelector('nav'),{id:'locale'});
 trigger.disabled=true;
@@ -230,7 +231,7 @@ async function select(code,remember=false) {
   document.documentElement.dir=['ar','ur','fa','he'].includes(lang)?'rtl':'ltr';
   bindings.forEach(apply=>apply());
   const [pageTitle,pageDescription]=legalInterface(lang,legal);
-  document.title=pageTitle+' | REVQORA BIO';
+  document.title=pageTitle+titleSuffix;
   document.querySelector('[property="og:title"]').content=document.title;
   for (const el of document.querySelectorAll('[name=description],[property="og:description"]')) el.content=pageDescription;
   label.textContent=languages[lang];

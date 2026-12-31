@@ -1,5 +1,6 @@
 from playwright.sync_api import sync_playwright
 from inventory import read
+from bs4 import BeautifulSoup
 import os,sys,shutil
 from pathlib import Path
 from legal import check_legal
@@ -8,6 +9,9 @@ out=Path('evidence')
 out.mkdir(exist_ok=True)
 errors=[]
 langs=read('languages')
+archive=BeautifulSoup(Path('daily-brief.html').read_text(),'html.parser')
+headline, suffix=archive.title.text.split(' | ',1)
+summary=archive.select_one('meta[name=description]')['content']
 widths=[320,360,375,390,768,1024,1440,1920]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('CHROME') or shutil.which('chromium'))
@@ -39,7 +43,14 @@ with sync_playwright() as p:
    assert page.locator('nav a[href="daily-brief.html"]').text_content()==data['Daily Bio Brief']
    assert page.locator('nav').get_attribute('aria-label')==data['Main navigation']
    assert page.locator('main').evaluate('el=>!el.innerText.includes("�")')
-   assert page.title().endswith(' | REVQORA BIO')
+   if f.name=='daily-brief.html':
+    title=page.title()
+    assert title==data[headline]+' | '+suffix
+    for selector in ['[name=description]', '[property="og:description"]']:
+     assert page.locator(selector).get_attribute('content')==data[summary]
+    assert page.locator('[property="og:title"]').get_attribute('content')==title
+   else:
+    assert page.title().endswith(' | REVQORA BIO')
    assert page.locator('footer .legal-links a').evaluate_all(
     'links=>links.map(a=>a.getAttribute("href"))'
    )==['privacy-policy.html','terms.html','about.html#contact']
