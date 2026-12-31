@@ -4,7 +4,18 @@
 
 [Platform architecture, testing and release gates](docs/PLATFORM.md) · [Baseline](docs/BASELINE.md)
 
-[Public site](https://revqora-bio.github.io/revqorabio.github.io/) · [Repository](https://github.com/revqora-bio/revqora.github.io)
+## Website URLs
+
+- Primary website — https://revqora-bio.github.io/revqora.github.io/
+- Legacy compatibility URL — https://revqora-bio.github.io/revqorabio.github.io/
+- [Repository](https://github.com/revqora-bio/revqora.github.io)
+
+The primary website is canonical. Use it for all new posts and profiles.
+The legacy URL is reserved for previously published links. Once deployed, its
+client-side redirect sends visitors to the matching primary path and keeps
+query parameters and fragments. Visitors without JavaScript can follow the
+homepage link. GitHub Pages can return HTTP 404 for deep links before the
+redirect script runs. This is not a server-side HTTP 301.
 
 ## Architecture and review status
 
