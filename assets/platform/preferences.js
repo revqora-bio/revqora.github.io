@@ -1,5 +1,12 @@
 // Resolve before first paint, including static pages and the standalone intro.
 (()=>{
+ document.documentElement.dataset.navPending='';
+ setTimeout(()=>delete document.documentElement.dataset.navPending,3000);
+ // Reserve the destination before the static homepage can paint on deep links.
+ if(location.hash.startsWith('#bio/')){
+  document.documentElement.dataset.workspacePending='';
+  setTimeout(()=>delete document.documentElement.dataset.workspacePending,4000);
+ }
  const system=matchMedia('(prefers-reduced-motion: reduce)');
  const key='revqora-motion';
  const motion=new EventTarget();

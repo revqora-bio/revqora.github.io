@@ -36,6 +36,7 @@ while (walker.nextNode()) {
       return;
     }
     const date = source.match(/^(Latest edition · )?Edition (#\d+) · (.+)$/);
+    if(date)node.parentElement.closest('article').dataset.date=articleDate(date[3]).toISOString().slice(0,10);
     const value = date ? (date[1] ? t('Latest edition')+' · ' : '')+
       t('Edition')+' '+date[2]+' · '+articleDate(date[3])
       .toLocaleDateString(lang==='no'?'nb-NO':lang,{dateStyle:'long',timeZone:'UTC',calendar:'gregory'}) : t(source);

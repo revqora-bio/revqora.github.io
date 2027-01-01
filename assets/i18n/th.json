@@ -160,5 +160,15 @@
   "Visit source ↗": "แหล่งการเยี่ยมชม ↗",
   "We aim to link to original sources, distinguish research from established evidence, and identify paid opportunities and sponsorships. Verify deadlines and requirements with organizers. Send corrections by email. We do not guarantee placements or endorse every external listing.": "เราตั้งเป้าที่จะเชื่อมต่อกับแหล่งเดิม การแยกการวิจัยจากหลักฐานที่พิสูจน์ และระบุโอกาสและการสนับสนุนที่จ่ายเงิน ตรวจสอบกําหนดเวลาและความต้องการกับผู้จัด ส่งข้อแก้ไขทางอีเมล เราไม่รับประกันการจัดจ้าง หรือรองรับการจัดจดหมายภายนอกทุกรายการ",
   "resources": "รายการ",
-  "© 2027 Revqora Bio. An initiative by Revqora.": "© 2027 Revqora Bio. เป็นการเริ่มต้นของ Revqora."
+  "© 2027 Revqora Bio. An initiative by Revqora.": "© 2027 Revqora Bio. เป็นการเริ่มต้นของ Revqora.",
+  "A future deadline alone does not confirm that applications are open.": "ระยะเวลาในอนาคตเองก็ไม่ยืนยันว่าการสมัครสมัคจะเปิด",
+  "An edition link indicates coverage in the newsletter. It does not guarantee selection or funding.": "ลิงค์การออกแสดงถึงการบรรยายในหนังสือพิมพ์ มันไม่รับประกันการเลือกหรือการสนับสนุน",
+  "An inconclusive check cannot confirm the details. Changes require a fresh review.": "การตรวจสอบที่ไม่ชัดเจนไม่สามารถยืนยันรายละเอียดได้ การเปลี่ยนแปลงต้องมีการตรวจสอบใหม่",
+  "Exact times are shown in your local time zone. Dates without a time use the source calendar day.": "เวลาแม่นยําถูกแสดงในเขตเวลาของท้องถิ่น วันที่ไม่มีเวลาใช้วันปฏิทินแหล่ง",
+  "Expired records remain visible for reference. Archived records leave public search.": "บันทึกที่หมดอายุยังคงมองเห็นเพื่อการนํามาใช้ บันทึกที่เก็บไว้ทิ้งไว้ให้ประชาชนค้นหา",
+  "How we check sources, track deadlines and handle corrections.": "วิธีที่เราตรวจสอบแหล่งข้อมูล ติดตามกําหนดเวลา และจัดการแก้ไข",
+  "Report errors by email with the listing and its source. We review corrections before publication.": "รายงานความผิดพลาดทางอีเมลกับรายการและแหล่งของมัน เราตรวจสอบการแก้ไขก่อนการตีพิมพ์",
+  "Verification and deadlines": "การตรวจสอบและกําหนดเวลา",
+  "Verification requires dated evidence from the official source. Pending means that the check is incomplete.": "การตรวจสอบต้องมีหลักฐานที่มีวันออกจากแหล่งทางการ การรอตัวหมายความว่าเช็คไม่สมบูรณ์",
+  "We list programmes from institutional websites. Check the official page before applying.": "เราจัดรายการโครงการจากเว็บไซต์สถาบัน เช็คหน้าทางการก่อนสมัคร"
 }

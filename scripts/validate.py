@@ -37,7 +37,7 @@ validate_legal()
 docs={}
 site=Path.cwd().resolve()
 parent=Path('revqora/index.html')
-required={'privacy-policy.html','terms.html','index.html','about.html','daily-brief.html','opportunities.html','career-resources.html',parent.as_posix()}
+required={'verification.html','privacy-policy.html','terms.html','index.html','about.html','daily-brief.html','opportunities.html','career-resources.html',parent.as_posix()}
 assert all(Path(page).is_file() for page in required),[p for p in required if not Path(p).is_file()]
 for f in [*Path('.').glob('*.html'),parent]:
  s=f.read_text()
@@ -90,6 +90,8 @@ prev=None
 for n,article in enumerate(articles[:-1]):
  number=f'{len(articles)-1-n:03}'
  assert article['id']=='edition-'+number
+ assert article.h2.get_text(strip=True)
+ assert len({urlsplit(url).path.rstrip('/') for url in links})==len(links)
  prefix=('Latest edition · ' if n==0 else '')+'Edition #'+number+' · '
  assert article.span.text.startswith(prefix)
  date=datetime.strptime(article.span.text.removeprefix(prefix),'%d %B %Y')
@@ -118,3 +120,13 @@ for row in baseline['directory']:assert row in [x[:4]+x[5:] for x in entries],ro
 for row in baseline['socials']:assert row in json.load(open('assets/socials.json'))
 for row in entries+json.load(open('assets/socials.json')):assert row[-1].startswith('https://')
 print('Original URLs, edition dates, resource identities and filters preserved')
+trust=docs['verification.html']
+canonical=base+'verification.html'
+assert trust.select_one('[rel=canonical]')['href']==trust.select_one('[property="og:url"]')['content']==canonical
+assert canonical in locations and json.loads(trust.select_one('[type="application/ld+json"]').string)['url']==canonical
+index=json.loads(docs['daily-brief.html'].select_one('#edition-index').string)['itemListElement']
+assert len(index)==len(articles)-1
+for pos,(entry,card) in enumerate(zip(index,articles),1):
+ assert entry['position']==pos and entry['item']['headline']==card.h2.text
+ assert entry['item']['url']==card.a['href']
+ assert entry['item']['datePublished']==datetime.strptime(card.span.text.split(' · ')[-1],'%d %B %Y').date().isoformat()

@@ -60,5 +60,8 @@
   "terms.21": "Dans la mesure permise par la loi applicable, REVQORA BIO limite la responsabilité des pertes résultant de la dépendance à des annonces dépassées, des décisions de tiers ou des interruptions. Aucune disposition de ces conditions n'exclut une responsabilité ou des droits qui ne peuvent être légalement exclus.",
   "terms.22": "La législation applicable et les dispositions relatives aux litiges seront ajoutées après examen juridique formel.",
   "terms.23": "Mise à jour et contact",
-  "terms.24": "Nous pouvons réviser ces termes à mesure que le site change. Vérifiez les dates ci-dessus pour les mises à jour. Pour les questions juridiques, veuillez nous contacter par courriel — {email} Pour plus de détails sur la façon dont nous traitons les données, voir — {privacy}"
+  "terms.24": "Nous pouvons réviser ces termes à mesure que le site change. Vérifiez les dates ci-dessus pour les mises à jour. Pour les questions juridiques, veuillez nous contacter par courriel — {email} Pour plus de détails sur la façon dont nous traitons les données, voir — {privacy}",
+  "privacy.public10": "En signant une liste, vous ouvrez votre application de messagerie avec l'identifiant, le titre et la source de la liste. Nous ne recevons votre message que si vous l'envoyez.",
+  "privacy.public11": "Les comparaisons publiques et les listes de contrôle sont temporaires. L'assistant prévu est inactif et n'accepte aucune question.",
+  "terms.public12": "L'assistant est une prévisualisation seulement. Vérifiez toutes les informations auprès du fournisseur officiel."
 }

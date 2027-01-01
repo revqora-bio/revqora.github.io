@@ -60,5 +60,8 @@
   "terms.21": "REVQORA BIO rajoittaa vastuuta menetyksistä, jotka johtuvat vanhentuneista luetteloista, kolmansien osapuolten päätöksistä tai keskeytyksistä, siltä osin kuin se salli sovellettavan lainsäädännön mukaan. Näissä ehdoissa ei ole mitään suljettua pois velvollisuutta tai oikeuksia, joita ei voida lakisääteisesti sulkea pois.",
   "terms.22": "Sovellettavaa lakia ja riitoja koskevat ehdot lisätään virallisen oikeudellisen arvioinnin jälkeen.",
   "terms.23": "Päivitykset ja yhteys",
-  "terms.24": "Voimme tarkistaa nämä ehdot sivuston muuttuessa. Tarkista päivityksiä edellä mainituista päivämääristä. Oikeudellisia kysymyksiä varten ota meihin yhteyttä sähköpostitse — {email} Tiedot käsitellään yksityiskohtaisesti — {privacy}"
+  "terms.24": "Voimme tarkistaa nämä ehdot sivuston muuttuessa. Tarkista päivityksiä edellä mainituista päivämääristä. Oikeudellisia kysymyksiä varten ota meihin yhteyttä sähköpostitse — {email} Tiedot käsitellään yksityiskohtaisesti — {privacy}",
+  "privacy.public10": "Listan ilmoittaminen avaa sähköposti-sovelluksen luettelon tunnisteen, otsikon ja lähteen kanssa. Saamme viestin vain, jos lähetät sen.",
+  "privacy.public11": "Julkiset vertailut ja tarkisteluettelot ovat väliaikaisia. Suunniteltu avustaja on työttömyys eikä ota vastaan kysymyksiä.",
+  "terms.public12": "Avustaja on vain esittely. Tarkista kaikki tiedot virallisella tarjoajalla."
 }

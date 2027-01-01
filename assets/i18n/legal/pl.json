@@ -60,5 +60,8 @@
   "terms.21": "W zakresie dopuszczalnym przez obowiązujące prawo, REVQORA BIO ogranicza odpowiedzialność za straty wynikające z uzależnienia od przestarzałych list, decyzji osób trzecich lub przerw. W niniejszych warunkach nie wyklucza się odpowiedzialności lub praw, których nie można prawnie wykluczyć.",
   "terms.22": "Postanowienia dotyczące prawa właściwego i sporów zostaną dodane po formalnej analizie prawnej.",
   "terms.23": "Aktualizacje i kontakty",
-  "terms.24": "Możemy zmienić te warunki w miarę zmian strony. Sprawdź daty powyżej. W razie pytań prawnych skontaktuj się z nami pocztą elektroniczną — {email} Szczegóły dotyczące sposobu obsługi danych można znaleźć w — {privacy}"
+  "terms.24": "Możemy zmienić te warunki w miarę zmian strony. Sprawdź daty powyżej. W razie pytań prawnych skontaktuj się z nami pocztą elektroniczną — {email} Szczegóły dotyczące sposobu obsługi danych można znaleźć w — {privacy}",
+  "privacy.public10": "Powiadomienie o wykazie otwiera aplikację e-mail z identyfikatorem wykazu, tytułem i źródłem. Otrzymujemy wiadomość tylko wtedy, gdy ją wysłasz.",
+  "privacy.public11": "Porównania publiczne i listy kontrolne są tymczasowe. Planowany asystent jest nieaktywny i nie przyjmuje pytań.",
+  "terms.public12": "Asystent jest tylko wstępnym. Sprawdź wszystkie informacje u urzędowego dostawcy."
 }

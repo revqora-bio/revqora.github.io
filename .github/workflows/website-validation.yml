@@ -45,6 +45,7 @@ jobs:
           python scripts/fallback.py
           python scripts/archive_test.py
           python scripts/platform_browser.py
+          python scripts/intelligence_test.py
           python scripts/cinematic.py
           python scripts/repair_browser.py
           RECORD=1 python scripts/science_browser.py

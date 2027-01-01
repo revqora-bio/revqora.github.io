@@ -385,3 +385,27 @@ html[data-motion=reduce] :is(.card,.mission img,.panorama,.pill,.gate-link,butto
 }
 .edition-topics{display:block;color:var(--muted);letter-spacing:.04em;margin-block:8px 16px}
 @media(min-width:901px){#daily-brief:has(.browse) article:first-child:not([hidden]){grid-column:span 2}}
+
+/* Comparison stays within its own scroll region on small screens. */
+.compare-panel {margin-block:1.5rem;min-width:0}
+.compare-panel h2 {font-size:1.15rem;margin-block-end:.35rem}
+.compare-scroll {max-width:100%;overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:1rem}
+.compare-scroll table {border-collapse:collapse;width:100%;text-align:start}
+.compare-scroll th,.compare-scroll td {padding:.9rem;min-width:12rem;vertical-align:top;border-bottom:1px solid var(--line);text-align:start}
+.compare-scroll th {background:var(--surface)}
+.compare-scroll th:first-child {min-width:7rem}
+.compare-scroll caption {padding:.5rem}
+.platform .compare-option,.platform input[type=checkbox] {width:1.3rem;height:1.3rem;min-height:0;accent-color:var(--accent);margin-inline:.6rem}
+.platform .bio-item label:has(.compare-option) {display:flex;align-items:center;min-height:44px;cursor:pointer}
+.platform .bio-item small {display:block}
+.platform mark {color:#081827;background:#2dd4bf}
+.platform [id^=term-] {scroll-margin-block-start:8rem}
+html[data-workspace-pending] #home {visibility:hidden;min-height:100vh}
+html[data-workspace-pending] body::before {
+ content:"";position:absolute;top:8rem;inset-inline:7%;height:35vh;
+ pointer-events:none;border-radius:1rem;background:var(--surface)
+}
+
+@media(max-width:800px){
+ html[data-nav-pending] .trust-page nav:not(.unified) {height:76px;overflow:auto;flex-wrap:nowrap}
+}

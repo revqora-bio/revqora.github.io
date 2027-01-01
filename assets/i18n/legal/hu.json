@@ -60,5 +60,8 @@
   "terms.21": "A REVQORA BIO a hatályos jog által engedélyezett mértékben korlátozza a régimódi jegyzékekre, harmadik fél határozatokra vagy megszakításokra való támaszkodásból eredő veszteségekért felelős felelősséget. E feltételekben semmi sem zárja ki a jogszerűen kizárhatatlan felelősség vagy jogot.",
   "terms.22": "Az irányadó jogra és a vitákra vonatkozó rendelkezések hivatalos jogi felülvizsgálat után kerülnek be.",
   "terms.23": "Felfedezések és kapcsolat",
-  "terms.24": "A webhely változásai miatt módosíthatjuk ezeket a feltételeket. Ellenőrizze a fenti dátumokat a frissítésekért. Jogi kérdések esetén kérjük, lépjen kapcsolatba velünk e-mailben — {email} A részletekre, hogy hogyan kezeljük az adatokat, lásd — {privacy}"
+  "terms.24": "A webhely változásai miatt módosíthatjuk ezeket a feltételeket. Ellenőrizze a fenti dátumokat a frissítésekért. Jogi kérdések esetén kérjük, lépjen kapcsolatba velünk e-mailben — {email} A részletekre, hogy hogyan kezeljük az adatokat, lásd — {privacy}",
+  "privacy.public10": "A jegyzék bejelentése megnyitja az e-mail alkalmazásot a jegyzéki azonosítóval, címmel és forrással. Csak akkor kapjuk meg az üzenetet, ha elküldöd.",
+  "privacy.public11": "A nyilvános összehasonlítások és ellenőrzési listák ideiglenesek. A tervezett asszisztens nem működik, és nem fogad fel kérdéseket.",
+  "terms.public12": "A segéd csak előnézet. Minden információt a hivatalos szolgáltatóval ellenőrizze."
 }

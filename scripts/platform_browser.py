@@ -55,7 +55,7 @@ with sync_playwright() as engine:
   if route in ['student','company','admin']:assert page.locator('.login input').count()==0
   if route=='search':
    assert page.evaluate("document.activeElement.type==='search'")
-   page.get_by_role('searchbox',name='Search the site').fill('EMBL')
+   page.get_by_role('combobox',name='Search the site').fill('EMBL')
    assert page.locator('#workspace .grid a').count()>=2
   if route=='paths':assert page.locator('#workspace .grid a').count()==12
   if route=='toolkit':

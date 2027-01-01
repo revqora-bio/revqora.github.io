@@ -1,3 +1,5 @@
+import {catalog} from './intelligence.js';
+import {terms,glossary} from './glossary.js';
 import {begin,reveal,watchResults} from './motion.js';
 import {header,landing,picture} from './scene.js';
 import {archive,library,lessons,highlights} from './library.js';
@@ -6,7 +8,7 @@ import {explorer,details,card} from './explorer.js';
 const main=document.getElementById('home');
 watchResults(root);watchResults(main);
 const status=el(document.body,'div','','bio-toast');status.id='bio-status';status.role='status';
-const pages={home:'Workspace',knowledge:'Biomedical Knowledge Center',collaboration:'Collaboration',explore:'Opportunities',research:'Research discovery',paths:'Career roadmaps',toolkit:'Application toolkit',search:'Search the site',student:'Student portal',company:'Company portal',admin:'Super Admin',privacy:'Privacy',reset:'Reset password'};
+const pages={glossary:'Biomedical glossary',home:'Workspace',knowledge:'Biomedical Knowledge Center',collaboration:'Collaboration',explore:'Opportunities',research:'Research discovery',paths:'Career roadmaps',toolkit:'Application toolkit',search:'Search the site',student:'Student portal',company:'Company portal',admin:'Super Admin',privacy:'Privacy',reset:'Reset password'};
 const route=(node,key)=>link(node,pages[key],'#bio/'+key,'bio-link');
 const nativeTitle=()=>document.querySelector('[property="og:title"]').content;
 const originalDesc=()=>document.querySelector('[property="og:description"]').content;
@@ -14,22 +16,28 @@ function hub(parent,data){
  const preview=el(parent,'div','','preview-links');
  for(const key of ['student','company'])link(preview,pages[key],'#bio/'+key,'card hub-link');
  const grid=el(parent,'div','','grid');
- for(const name of ['explore','research','paths','toolkit','knowledge','collaboration','search','privacy']){
+ for(const name of ['explore','research','paths','toolkit','knowledge','glossary','collaboration','search','privacy']){
   const p=link(grid,pages[name],'#bio/'+name,'card bio-item hub-link');
   el(p,'span','').setAttribute('aria-hidden','true');
  }
+ link(parent,'Verification and deadlines','verification.html','pill');
+ const previewAI=box(parent,'REVQORA BIO Intelligence Assistant','card launch-panel');
+ el(previewAI,'p',tr('AI Assistant launching soon'));
+ link(previewAI,'Search the site','#bio/search','pill');
  for(const p of data.filter(x=>x.featured||x.kind==='Announcement'))card(parent,p);
 }
 async function search(parent,data){
  const input=field(parent,'Search the site','search');
  const grid=el(parent,'div','','grid');
- const records=[...Object.entries(pages).filter(([key])=>!['reset','admin'].includes(key)).map(([k,v])=>[tr(v),'#bio/'+k,''])];
+ const records=[...Object.entries(pages).filter(([key])=>!['reset','admin','student','company'].includes(key)).map(([k,v])=>[tr(v),'#bio/'+k,''])];
  const {paths,templates}=await import('./paths.js');
  for(const [title,description] of paths)records.push([tr(title),'#bio/paths/'+encodeURIComponent(title),description]);
  for(const title of Object.keys(templates))records.push([tr(title),'#bio/toolkit/'+encodeURIComponent(title),title]);
  lessons.forEach(([title,text],i)=>records.push([title,'#bio/knowledge/'+i,text]));
- for(const file of ['index','about','career-resources','opportunities','daily-brief']){
+ terms.forEach(([term,a,b],i)=>records.push([tr(term),'#bio/glossary/'+i,[term,tr(a),tr(b)].join(' ')]));
+ for(const file of ['verification','index','about','career-resources','opportunities','daily-brief','privacy-policy','terms']){
   const res=await fetch(file+'.html');
+  if(!res.ok)throw Error(file);
   const doc=new DOMParser().parseFromString(await res.text(),'text/html');
   for(const area of doc.querySelectorAll('main section,main article,main details')){
    const name=area.querySelector('h1,h2,h3,summary')?.textContent.trim();
@@ -38,10 +46,29 @@ async function search(parent,data){
  }
  for(const [name,,,,desc,url] of await (await fetch('assets/entries.json')).json())records.push([name,url,tr(desc)]);
  for(const p of data)records.push([p.title,'#bio/item/'+p.id,p.body+' '+p.country+' '+p.institution]);
+ const suggestions=el(parent,'datalist');suggestions.id='site-suggestions';input.setAttribute('list',suggestions.id);
+ const seen=new Set();
+ for(const [name] of records)if(!seen.has(name)){el(suggestions,'option').value=name;seen.add(name)}
+ const count=el(input.parentElement,'output');
  input.oninput=()=>{
   grid.replaceChildren();
   const q=input.value.trim().toLowerCase();
-  for(const [name,url,body] of records)if((name+' '+body).toLowerCase().includes(q))link(grid,name,url,'card bio-item');
+  const shown=new Set();
+  for(const [name,url,body] of records){
+   if(shown.has(url)||!(name+' '+body).toLowerCase().includes(q))continue;
+   shown.add(url);
+   const key=url.split('/')[1];
+   const label=url.includes('substack.com/p/')?'Daily Bio Brief':url.startsWith('#bio/')?(pages[key]||data.find(p=>url.endsWith('/'+p.id))?.kind):tr({'verification.html':'Verification and deadlines','about.html':'About','index.html':'Home','opportunities.html':'Opportunities','privacy-policy.html':'Privacy Policy','terms.html':'Terms of Use','daily-brief.html':'Daily Bio Brief'}[url.split('#')[0]]||'Career Resources');
+   const a=link(grid,name,url,'card bio-item');
+   const at=name.toLowerCase().indexOf(q);
+   if(q&&at>=0){
+    a.textContent=name.slice(0,at);
+    el(a,'mark',name.slice(at,at+q.length));
+    a.append(name.slice(at+q.length));
+   }
+   el(a,'small',tr(label||'Search'),'muted');
+  }
+  count.value=tr('Results')+' · '+shown.size;
   if(!grid.children.length)el(grid,'p',tr('No results'));
  };
  input.oninput();
@@ -64,17 +91,26 @@ async function render(){
    const ready=await language(document.body.dataset.locale,window.bioDictionary);
    if(!ready||v!==revision)return;
   }
-  header(pages);navReady=true;
+  header(pages);navReady=true;delete document.documentElement.dataset.navPending;
   const notice=document.getElementById("static-privacy");
   if(config&&notice){notice.replaceChildren();route(notice,"privacy")}
   if(!active){
    await transition.exit;
    if(v!==revision)return;
+   delete document.documentElement.dataset.workspacePending;
    transition.commit(false,()=>{root.replaceChildren();landing(main);archive()});
    if(main.querySelector('.lead')){
-    const items=config?await published():await (await fetch('assets/platform/catalog.json')).json();
+    const items=config?await published():await catalog();
     if(v!==revision)return;
     highlights(main.querySelector('.lead'),items);reveal(main);
+   }
+   if(!config&&location.pathname.endsWith('/daily-brief.html')){
+    const related=await catalog();
+    if(v!==revision)return;
+    for(const item of related)for(const num of item.editions||[]){
+     const edition=document.getElementById('edition-'+num);
+     if(edition&&!edition.querySelector('a[href$="/'+item.id+'"]'))link(edition,item.title,'#bio/item/'+item.id,'pill');
+    }
    }
    if(!config)return;
    const kind={'index.html':'Homepage','daily-brief.html':'Daily Bio Brief','career-resources.html':'Career resource','opportunities.html':'Opportunities'}[location.pathname.split('/').pop()||'index.html'];
@@ -88,7 +124,7 @@ async function render(){
   const frame=document.createElement('div');
   const privatePage=['admin','student','company','reset'].includes(key);
   if(privatePage||key==='item'||key==='paths')await session();
-  const data=['privacy','reset','toolkit','admin','company','knowledge','collaboration'].includes(key)||key==='student'&&!config?[]:config?await published():await (await fetch('assets/platform/catalog.json')).json();
+  const data=['privacy','reset','toolkit','admin','company','knowledge','collaboration'].includes(key)||key==='student'&&!config?[]:config?await published():await catalog();
   if(v!==revision)return;
   const item=key==='item'?data.find(x=>x.id===id):null;
   const name=item?.title||tr(pages[key]||'Workspace');
@@ -103,6 +139,7 @@ async function render(){
    explorer(frame,data,key==='research',id);
    if(key==='explore')link(frame,'Explore resources','opportunities.html','pill');
   }
+  else if(key==='glossary')glossary(frame,data,id);
   else if(key==='knowledge'||key==='collaboration')library(frame,key==='collaboration',id);
   else if(key==='item')await details(frame,item);
   else if(key==='paths')await (await import('./paths.js')).career(frame,decodeURIComponent(id||''),data);
@@ -124,7 +161,9 @@ async function render(){
   if(v!==revision)return;
   await transition.exit;
   if(v!==revision)return;
+  delete document.documentElement.dataset.workspacePending;
   transition.commit(true,()=>{root.replaceChildren(frame);root.lang=locale;reveal(frame)});
+  if(key==='glossary'&&id)document.getElementById('term-'+id)?.focus();
   if(key==='knowledge'&&id){
    const summary=frame.querySelector('.lesson[open] summary');
    summary?.focus({preventScroll:true});summary?.scrollIntoView({block:'center',behavior:'instant'});
@@ -132,6 +171,7 @@ async function render(){
   if(key==='search')frame.querySelector('input[type=search]').focus({preventScroll:true});
  }catch{
   if(v!==revision)return;
+  delete document.documentElement.dataset.workspacePending;
   transition.commit(active,()=>{
    root.replaceChildren();
    if(active){el(root,'p',tr('An error occurred')).role='alert';button(root,'Retry',refresh)}
