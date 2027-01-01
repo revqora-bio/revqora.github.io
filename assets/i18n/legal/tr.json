@@ -60,5 +60,8 @@
   "terms.21": "Uygulanabilir yasalar tarafından izin verilen ölçüde, REVQORA BIO eski listelere, üçüncü tarafların kararlarına veya kesintilere bağlılık nedeniyle kaynaklanan kayıplar için sorumluluğu sınırlandırır. Bu şartlarda yasal olarak dışlanabilecek bir sorumluluk veya hak hariç değildir.",
   "terms.22": "Uygulanacak hukuk ve uyuşmazlıklara ilişkin hükümler resmî hukuki incelemenin ardından eklenecektir.",
   "terms.23": "Güncellemeler ve iletişim",
-  "terms.24": "Bu şartları sitenin değişmesiyle birlikte gözden geçirebiliriz. Güncellemeler için yukarıdaki tarihleri kontrol edin. Yasal sorular için lütfen e-posta ile bizimle iletişime geçin — {email} Verileri nasıl işlediğimiz hakkında ayrıntılar için, — {privacy}"
+  "terms.24": "Bu şartları sitenin değişmesiyle birlikte gözden geçirebiliriz. Güncellemeler için yukarıdaki tarihleri kontrol edin. Yasal sorular için lütfen e-posta ile bizimle iletişime geçin — {email} Verileri nasıl işlediğimiz hakkında ayrıntılar için, — {privacy}",
+  "privacy.public10": "Bir listeyi bildirmek, liste tanımlayıcı, başlık ve kaynağı ile e-posta uygulamanızı açar. Mesajınızı sadece gönderdiğiniz takdirde alırız.",
+  "privacy.public11": "Halkın karşılaştırmaları ve kontrol listeleri geçici. Planlanan asistan aktif değil ve soruları kabul etmez.",
+  "terms.public12": "Asistan sadece bir ön izleme. Tüm bilgileri resmi sağlayıcıyla kontrol edin."
 }

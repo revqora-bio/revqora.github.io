@@ -60,5 +60,8 @@
   "terms.21": "To the extent permitted by applicable law, REVQORA BIO limits responsibility for losses arising from reliance on outdated listings, third-party decisions or interruptions. Nothing in these terms excludes liability or rights that cannot lawfully be excluded.",
   "terms.22": "Governing law and dispute provisions will be added after formal legal review.",
   "terms.23": "Updates and contact",
-  "terms.24": "We may revise these terms as the site changes. Check the dates above for updates. For legal questions, contact {email}. Read our {privacy} for details about data handling."
+  "terms.24": "We may revise these terms as the site changes. Check the dates above for updates. For legal questions, contact {email}. Read our {privacy} for details about data handling.",
+  "privacy.public10": "Reporting a listing opens your email app with the listing identifier, title and source. We receive your message only if you send it.",
+  "privacy.public11": "Public comparisons and checklists are temporary. The planned assistant is inactive and accepts no questions.",
+  "terms.public12": "The assistant is a preview only. Verify all information with the official provider."
 }

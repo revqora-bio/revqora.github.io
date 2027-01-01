@@ -60,5 +60,8 @@
   "terms.21": "I den utsträckning som tillåts enligt tillämplig lag begränsar REVQORA BIO ansvar för förluster som uppstår på grund av beroende av föråldrade listor, beslut från tredje part eller avbrott. Inget i dessa villkor utesluter ansvar eller rättigheter som inte kan uteslutas lagligen.",
   "terms.22": "Bestämmelser om tillämplig lag och tvister kommer att läggas till efter en formell juridisk granskning.",
   "terms.23": "Uppdateringar och kontakt",
-  "terms.24": "Vi kan ändra dessa villkor när webbplatsen ändras. Kolla upp de ovanstående datumen för uppdateringar. För juridiska frågor, kontakta oss via e-post — {email} För detaljer om hur vi hanterar data, se — {privacy}"
+  "terms.24": "Vi kan ändra dessa villkor när webbplatsen ändras. Kolla upp de ovanstående datumen för uppdateringar. För juridiska frågor, kontakta oss via e-post — {email} För detaljer om hur vi hanterar data, se — {privacy}",
+  "privacy.public10": "När du rapporterar en listning öppnas din e-post-app med listningsidentifieraren, titeln och källan. Vi tar bara emot ditt meddelande om du skickar det.",
+  "privacy.public11": "Överväxling och kontrolllistor är tillfälliga. Den planerade assistenten är inaktiv och tar inte emot frågor.",
+  "terms.public12": "Assistenten är bara en förhandsvisning. Kontrollera all information hos den officiella leverantören."
 }

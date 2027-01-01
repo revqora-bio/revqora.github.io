@@ -42,6 +42,7 @@ export function archive(){
  const panel=el(grid.parentNode,'div','','bio-form browse');panel.id='browse-editions';grid.before(panel);
  const q=field(panel,'Search','search');
  const filter=field(panel,'Category',[[0,tr('All')],[1,tr('Research discovery')],[2,tr('Opportunities')],[3,'Sunday']]);
+ const date=field(panel,'Publication date','date');
  const order=field(panel,'Edition',[['new',tr('Newest first')],['old','#001 →']]);
  const count=el(panel,'output');
  // Classify only by the published title and URL. Never infer article contents.
@@ -63,7 +64,7 @@ export function archive(){
   const sorted=order.value==='old'?[...editions].reverse():editions;
   for(const item of sorted){
    const text=item.textContent+' '+decodeURI(item.querySelector('a').pathname).replaceAll('-',' ');
-   item.hidden=Boolean(topic&&!matches.get(item).includes(topic))||!text.toLowerCase().includes(q.value.toLowerCase().trim());
+   item.hidden=Boolean(date.value&&item.dataset.date!==date.value)||Boolean(topic&&!matches.get(item).includes(topic))||!text.toLowerCase().includes(q.value.toLowerCase().trim());
    if(!item.hidden)n++;
    grid.append(item);
   }
@@ -73,7 +74,7 @@ export function archive(){
   count.value=tr('Results')+' · '+n;
  }
  panel.oninput=update;
- button(panel,'Clear filters',()=>{q.value='';filter.selectedIndex=order.selectedIndex=0;update()});
+ button(panel,'Clear filters',()=>{q.value=date.value='';filter.selectedIndex=order.selectedIndex=0;update()});
  update();
 }
 export function highlights(hero,data){

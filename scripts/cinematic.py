@@ -74,7 +74,7 @@ with sync_playwright() as p:
  page.wait_for_selector('#browse-editions')
  editions = page.locator('#daily-brief article').count()
  assert editions >= 20
- page.locator('.browse input').fill('deadline')
+ page.locator('.browse input[type=search]').fill('deadline')
  assert 0<page.locator('article:visible').count() < editions
  page.locator('.browse button').click()
  assert page.locator('article:visible').count() == editions
@@ -84,7 +84,7 @@ with sync_playwright() as p:
  page.wait_for_timeout(700)
  shot('archive')
  page.goto(base+'index.html#bio/search')
- page.get_by_role('searchbox').fill('Biosensors')
+ page.get_by_role('combobox',name='Search the site').fill('Biosensors')
  page.locator('#workspace a[href$="knowledge/0"]').click()
  page.wait_for_selector('.lesson[open]')
  assert page.locator('.lesson').count()==8

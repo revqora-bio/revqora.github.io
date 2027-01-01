@@ -1,0 +1,41 @@
+{
+  "61784071-c43c-4309-8f75-2505e46ffd92": {
+    "source": "https://www.training.nih.gov/research-training/pb/sip/",
+    "verification": "Verified against official source",
+    "evidence": "The SIP 2027 application is now open. The application will close on Tuesday, January 26, 2027 at 12 pm (noon) ET.",
+    "checked": "2027-01-01",
+    "updated": "2027-01-01",
+    "publication": "Published",
+    "editions": [],
+    "deadline_at": "2027-01-26T17:00:00Z",
+    "confirmed_open": true
+  },
+  "62784071-c43c-4309-8f75-2505e46ffd92": {
+    "source": "https://www.training.nih.gov/research-training/pb/pb/",
+    "verification": "Verified against official source",
+    "evidence": "Applications are reviewed throughout the year and there is no centralized selection process.",
+    "checked": "2027-01-01",
+    "updated": "2027-01-01",
+    "publication": "Published",
+    "editions": [],
+    "duration": "One or two years"
+  },
+  "63784071-c43c-4309-8f75-2505e46ffd92": {
+    "source": "https://www.embl.org/about/info/undergraduates/",
+    "verification": "Verified against official source",
+    "evidence": "please directly contact the Group Leader(s) of your choice.",
+    "checked": "2027-01-01",
+    "updated": "2027-01-01",
+    "publication": "Published",
+    "editions": []
+  },
+  "64784071-c43c-4309-8f75-2505e46ffd92": {
+    "source": "https://www.ebi.ac.uk/research/",
+    "verification": "Verified against official source",
+    "evidence": "has been a global leader in computational biology research since its inception in 1994.",
+    "checked": "2027-01-01",
+    "updated": "2027-01-01",
+    "publication": "Published",
+    "editions": []
+  }
+}

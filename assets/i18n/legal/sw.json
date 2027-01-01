@@ -60,5 +60,8 @@
   "terms.21": "Katika kiwango kinachoruhusiwa na sheria inayotumika, REVQORA BIO hupunguza uwajibikaji kwa hasara zinazojitokeza kutokana na kutegemea orodha za zamani, maamuzi ya mtu wa tatu au mapumziko. Hakuna chochote katika masharti haya kinachotoa haki au wajibu ambao hauwezi kutengwa kisheria.",
   "terms.22": "Masharti kuhusu sheria inayotumika na migogoro yataongezwa baada ya mapitio rasmi ya kisheria.",
   "terms.23": "Habari na mawasiliano",
-  "terms.24": "Tunaweza kurekebisha sheria hizo kadiri tovuti inavyobadilika. Angalia tarehe zilizo hapo juu ili upate habari zaidi. Kwa maswali ya kisheria, tafadhali wasiliana nasi kwa barua pepe — {email} Kwa maelezo kuhusu jinsi sisi kushughulikia data, ona — {privacy}"
+  "terms.24": "Tunaweza kurekebisha sheria hizo kadiri tovuti inavyobadilika. Angalia tarehe zilizo hapo juu ili upate habari zaidi. Kwa maswali ya kisheria, tafadhali wasiliana nasi kwa barua pepe — {email} Kwa maelezo kuhusu jinsi sisi kushughulikia data, ona — {privacy}",
+  "privacy.public10": "Kuarifu orodha kufungua programu yako ya barua pepe na kitambulisho orodha, jina na chanzo. Tunapokea ujumbe wako tu ikiwa utautumia.",
+  "privacy.public11": "Kulinganisha na orodha za kuangalia ni za muda tu. Msaidizi aliyepangwa hawezi kufanya kazi na hapokei maswali.",
+  "terms.public12": "Msaidizi ni onyesho la awali tu. Thibitisha habari zote na mtoa huduma rasmi."
 }

@@ -1,16 +1,26 @@
 import {gateLink,studentGuard} from './access.js';
 import {el,box,link,button,field,form,tr,db,account,user,ok,manage,upload,attachment,image,safeText,download,toast,refresh,locale} from './common.js';
 export const categories=['Job','Internship','Research','Fellowship','Scholarship','Workshop','Training','Conference','Hackathon'];
-export const days=p=>p.deadline?Math.round((Date.parse(p.deadline)-Date.parse(new Date().toISOString().slice(0,10)))/86400000):Infinity;
-const closed=p=>days(p)<0||(p.id==='61784071-c43c-4309-8f75-2505e46ffd92'&&Date.now()>=Date.parse('2027-01-26T17:00Z'));
+import {days,closed,deadline,cutoff,status,verification,report,compare} from './intelligence.js';
+export {days};
 export function date(d){return new Intl.DateTimeFormat(locale,{dateStyle:'medium',calendar:'gregory',timeZone:'UTC'}).format(new Date(d))}
 export function calendar(p){
+ if(!p.deadline)return;
  const start=p.deadline.replaceAll('-','');
  const esc=s=>s.replaceAll('\\','\\\\').replaceAll(',','\\,').replaceAll(';','\\;').replace(/[\r\n]/g,' ');
  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
- const when=p.id==='61784071-c43c-4309-8f75-2505e46ffd92'?'DTSTART:20270126T170000Z':'DTSTART;VALUE=DATE:'+start;
+ const when=p.deadline_at?'DTSTART:'+new Date(cutoff(p)).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z':'DTSTART;VALUE=DATE:'+start;
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//REVQORA BIO//Deadlines//EN','BEGIN:VEVENT','UID:'+p.id+'@revqora-bio.github.io','DTSTAMP:'+stamp,when,'SUMMARY:'+esc(p.title),'DESCRIPTION:'+esc(p.source),'END:VEVENT','END:VCALENDAR',''];
- download('deadline.ics',lines.join('\r\n'),'text/calendar');
+ const encoder=new TextEncoder();
+ const folded=lines.map(line=>{
+  let part='',out='';
+  for(const c of line){
+   if(encoder.encode(part+c).length>75){out+=part+'\r\n';part=' '}
+   part+=c;
+  }
+  return out+part;
+ });
+ download('deadline.ics',folded.join('\r\n'),'text/calendar');
 }
 function languageLabel(parent,p){
  const text=tr(p.translated?'Reviewed translation':'Original language')+' · '+(p.translated?locale:p.locale);
@@ -24,8 +34,11 @@ export function card(parent,p,heading='h3'){
  const a=link(el(c,heading),p.title,'#bio/item/'+p.id);
  a.lang=p.translated?locale:p.locale;a.dir='auto';
  el(c,'p',[p.organization||p.institution,tr(p.specialty)].filter(Boolean).join(' · '));
- if(p.deadline)el(c,'strong',date(p.deadline)+' · '+(closed(p)?tr('Expired'):(days(p)<=7?tr('Closing soon')+' · ':'')+tr('Days remaining')+' '+days(p)),'deadline');
- if(p.verified_at)el(c,'small','✓ '+tr('Official source')+' · '+date(p.verified_at),'source-stamp');
+ if(p.kind==='Opportunities'||p.deadline){
+  const remaining=p.deadline&&!closed(p)?' · '+tr('Days remaining')+' '+days(p):'';
+  el(c,'strong',[deadline(p),p.deadline?tr(status(p)):''].filter(Boolean).join(' · ')+remaining,'deadline');
+ }
+ if(p.source)el(c,'small',tr(verification(p))+(p.checked?' · '+date(p.checked):''),'source-stamp');
  if(p.kind==='Opportunities'&&(p.funding||p.eligibility)){
   const info=el(c,'details','','listing-facts');
   el(info,'summary',tr('Eligibility')+' · '+tr('Funding'));
@@ -33,14 +46,18 @@ export function card(parent,p,heading='h3'){
   if(p.funding)el(info,'p',p.funding);
  }
  const actions=el(c,'div','','bio-row');
- if(p.source)link(actions,'Official source',p.source,'pill');
- if(p.apply_url&&!p.internal&&!closed(p)&&(!p.opens||p.opens<=new Date().toISOString().slice(0,10)))link(actions,'Apply',p.apply_url,'cta');
+ if(p.source&&(p.confirmed_open||p.source!==p.apply_url||closed(p)||status(p)==='Not yet open'))link(actions,'Official source',p.source,'pill');
+ if(p.apply_url&&!p.internal&&!closed(p)&&status(p)!=='Not yet open')link(actions,p.confirmed_open?'Apply':'Official source',p.apply_url,'cta');
+ if(p.kind==='Opportunities')report(actions,p);
  languageLabel(c,p);
  return c;
 }
 export function explorer(parent,data,research=false,category){
  const items=data.filter(p=>research?['Research record'].includes(p.kind)||p.category==='Research'||p.specialty==='Biomedical Research':p.kind==='Opportunities');
  const categories=['Internship','Job','Research','Fellowship','Scholarship','Workshop','Conference','Hackathon','Training'];
+ const links=el(parent,'div','','bio-row');
+ link(links,'Verification and deadlines','verification.html','pill');
+ link(links,'Biomedical glossary','#bio/glossary','pill');
  const controls=el(parent,'div','','bio-form');
  const q=field(controls,'Search opportunities');
  const panel=el(controls,'details','','refine');
@@ -48,7 +65,7 @@ export function explorer(parent,data,research=false,category){
  el(panel,'summary',tr('Filter'));
  const advanced=el(panel,'div','','bio-form');
  const filters={};
- for(const [key,label] of Object.entries({country:'Country',institution:'Institution',category:'Category',specialty:'Specialization',funding:'Funding',degree:'Degree',eligibility:'Eligibility',mode:'Location'})){
+ for(const [key,label] of Object.entries({country:'Country',institution:'Institution',category:'Category',specialty:'Specialization',funding:'Funding',degree:'Degree',eligibility:'Eligibility',mode:'Work arrangement'})){
   const values=[...new Set(items.flatMap(p=>key==='country'?p.country.split(', '):[p[key]]).filter(Boolean))].sort();
   filters[key]=field(advanced,label,[['',tr('All')],...new Set(key==='category'&&!research?[...categories,...values]:values)]);
  }
@@ -78,22 +95,32 @@ export function explorer(parent,data,research=false,category){
   gateLink(parent,'Create company listing','company');
  }
  const by=field(advanced,'Deadline','date');
- const sort=field(controls,'Sort',['Newest first','Closing soon','Expired']);
+ const state=field(advanced,'Status',[['',tr('All')],'Open','Closing soon','Deadline passed','Deadline unknown','Not yet open']);
+ const sort=field(controls,'Sort',['Newest first','Deadline','Organization']);
  button(advanced,'Clear filters',()=>{for(const i of controls.querySelectorAll('input,select'))i.tagName==='SELECT'?i.selectedIndex=0:i.value='';update()});
  button(advanced,'Close',()=>{panel.open=false;panel.querySelector('summary').focus()});
  panel.onkeydown=e=>{if(e.key==='Escape'){panel.open=false;panel.querySelector('summary').focus()}};
  const total=el(parent,'p');total.role='status';
+ const addCompare=research?null:compare(parent);
  const grid=el(parent,'div','','grid');
  function update(){
   for(const [chip,value] of regions)chip.setAttribute('aria-pressed',String(filters[research?"country":"category"].value===value));
   grid.replaceChildren();
   const results=items.filter(p=>{
-   if(closed(p)!==(sort.value==='Expired')||by.value&&(!p.deadline||p.deadline>by.value))return false;
+   if(state.value&&state.value!==status(p)&&!(state.value==='Open'&&status(p)==='Closing soon'&&p.confirmed_open&&verification(p)==='Verified against official source'))return false;
+   if(by.value&&(!p.deadline||p.deadline>by.value))return false;
    if(!Object.values(p).map(x=>typeof x==='string'?x+' '+tr(x):'').join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))return false;
    return Object.entries(filters).every(([k,i])=>!i.value||(k==='country'?p.country.split(', ').includes(i.value):p[k]===i.value));
-  }).sort((a,b)=>sort.value==='Closing soon'?days(a)-days(b):Date.parse(b.publish_at||b.verified_at)-Date.parse(a.publish_at||a.verified_at));
+  }).sort((a,b)=>sort.value==='Organization'?(a.institution||a.organization||'').localeCompare(b.institution||b.organization||'',locale):sort.value==='Deadline'?cutoff(a)-cutoff(b):Date.parse(b.publish_at||b.verified_at)-Date.parse(a.publish_at||a.verified_at));
   total.textContent=tr('Results')+' · '+results.length;
-  results.forEach((item,i)=>card(grid,item,'h2').style.setProperty('--order',Math.min(i,3)));
+  for(const k of ['Closing soon','Deadline passed','Deadline unknown']){
+   total.textContent+=' · '+tr(k)+' '+results.filter(p=>status(p)===k).length;
+  }
+  results.forEach((item,i)=>{
+   const node=card(grid,item,'h2');
+   node.style.setProperty('--order',Math.min(i,3));
+   if(addCompare)addCompare(node,item);
+  });
   if(!results.length){el(grid,'p',tr('No results'));button(grid,'Clear filters',()=>advanced.querySelector('button').click())}
  }
  controls.oninput=update;update();
@@ -107,17 +134,29 @@ export async function details(parent,p){
  safeText(content,p.body);
  attachment(content,p.attachment);
  const dl=el(parent,'dl','','facts');
- for(const [k,key] of Object.entries({institution:'Institution',country:'Country',location:'Location',category:'Category',specialty:'Specialization',degree:'Degree',citizenship:'Citizenship',eligibility:'Eligibility',funding:'Funding',mode:'Location',opens:'Opening date',deadline:'Deadline',verified_at:'Last verified',updated:'Last updated'})){
-  if(!p[k]&&!(['funding','citizenship','deadline'].includes(k)&&p.kind==='Opportunities'))continue;
-  el(dl,'dt',tr(key));el(dl,'dd',!p[k]?tr('Unknown'):['opens','deadline','updated','verified_at'].includes(k)?date(p[k]):tr(p[k]));
+ for(const [k,key] of Object.entries({institution:'Institution',country:'Country',location:'Location',category:'Category',specialty:'Specialization',degree:'Degree',citizenship:'Citizenship',eligibility:'Eligibility',funding:'Funding',mode:'Work arrangement',opens:'Opening date',deadline:'Deadline',duration:'Duration',checked:'Last verified',updated:'Last updated'})){
+  if(!p[k]&&!(['funding','citizenship','deadline','duration','mode','degree','opens'].includes(k)&&p.kind==='Opportunities'))continue;
+  el(dl,'dt',tr(key));el(dl,'dd',!p[k]?tr('Not specified'):k==='deadline'?deadline(p):['opens','updated','checked'].includes(k)?date(p[k]):tr(p[k]));
  }
+ el(dl,'dt',tr('Verification'));el(dl,'dd',tr(verification(p)));
+ if(p.deadline){el(dl,'dt',tr('Status'));el(dl,'dd',tr(status(p)))}
+ if(p.evidence){
+  el(dl,'dt',tr('Verification evidence'));el(dl,'dd',p.evidence).lang='en';
+ }
+ for(const number of p.editions||[])link(parent,'Daily Bio Brief #'+number,'daily-brief.html#edition-'+number);
+ link(parent,'Verification and deadlines','verification.html');
  const row=el(parent,'div','','bio-row');
  if(p.source)link(row,'Official source',p.source,'pill');
  if(p.specialty)link(row,'Career roadmaps','#bio/paths/'+encodeURIComponent(p.specialty),'pill');
  if(p.kind!=='Opportunities'){if(!studentGuard())gateLink(row,'Research alerts');return}
+ report(row,p);
+ if(!studentGuard()){
+  const list=box(parent,'Application checklist','card bio-form');
+  for(const key of ['Eligibility','Resume','Cover letter','Application deadline'])field(list,key,'checkbox');
+ }
  const blocked=closed(p)||p.opens&&p.opens>new Date().toISOString().slice(0,10);
  if(p.deadline&&!closed(p))button(row,'Add to calendar',()=>calendar(p));
- if(blocked)el(row,'strong',tr('Applications are closed'));
+ if(blocked)el(row,'strong',tr(status(p)));
  else if(p.apply_url&&!p.internal)link(row,'Apply',p.apply_url,'cta');
  if(!studentGuard()){gateLink(row,'Save');gateLink(row,'Track application');return}
  const saved=await ok(db.from('bookmarks').select('*').eq('post',p.id));

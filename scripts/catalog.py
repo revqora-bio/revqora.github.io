@@ -15,3 +15,29 @@ p=Path('supabase/migrations/202612290005_catalog.sql')
 if '--generate' in sys.argv and not p.exists():p.write_text(sql)
 assert p.read_text()==sql
 print(len(records),'verified source records')
+
+# Keep editorial evidence separate from the immutable SQL seed.
+def validate_reviews(records,reviews):
+ import re
+ from urllib.parse import urlsplit
+ assert len(set(r['id'] for r in records))==len(records)
+ assert set(reviews)=={r['id'] for r in records}
+ editions=set(re.findall(r'id="edition-(\d+)"',Path('daily-brief.html').read_text()))
+ for row in records:
+  review=reviews[row['id']]
+  assert review['source']==row['source'] and urlsplit(row['source']).hostname
+  assert set(review)<=set('source evidence checked updated verification publication editions deadline_at confirmed_open duration'.split())
+  assert review['publication'] in ('Published','Archived')
+  assert review['verification'] in ('Verified against official source','Verification pending','Verification inconclusive','Information updated','Deadline passed','Archived')
+  if review['verification']=='Verified against official source':
+   assert review['evidence'].strip()
+   assert datetime.date.fromisoformat(review['checked'])<=datetime.date.today()
+  datetime.date.fromisoformat(review['updated'])
+  assert set(review['editions'])<=editions
+  if review.get('deadline_at'):
+   instant=datetime.datetime.fromisoformat(review['deadline_at'].replace('Z','+00:00'))
+   assert instant.tzinfo and instant.date().isoformat()==row['deadline']
+  if review.get('confirmed_open'):
+   assert row['deadline'] and review['verification']=='Verified against official source'
+reviews=json.load(open('assets/platform/reviews.json'))
+validate_reviews(records,reviews)
